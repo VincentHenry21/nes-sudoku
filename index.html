@@ -163,6 +163,33 @@ img, svg { display: block; }
 .icon-btn:active { transform: scale(0.92); }
 .icon-btn svg { width: 19px; height: 19px; }
 
+/* ---------- Top nav (tablet and desktop) ---------- */
+/* Phones use the fixed bottom nav. Above 560px the bottom nav is hidden, so this
+   tab row under the header is the main navigation on iPad and desktop. */
+.main-nav {
+  display: none;
+  position: sticky; top: var(--header-h); z-index: 49;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.main-nav-inner {
+  max-width: 1080px; margin: 0 auto; padding: 0 16px;
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+}
+.main-nav-inner::-webkit-scrollbar { display: none; }
+.main-nav a {
+  color: var(--muted); font-weight: 600; font-size: 14px;
+  padding: 11px 12px; white-space: nowrap;
+  border-bottom: 2px solid transparent; text-decoration: none;
+}
+.main-nav a:hover { color: var(--ink); }
+.main-nav a.on { color: var(--lav-dark); border-bottom-color: var(--lav); }
+html.dark .main-nav a.on { color: var(--lav); }
+@media (min-width: 561px) {
+  .main-nav { display: block; }
+}
+
 /* ---------- Layout ---------- */
 .page { max-width: 1080px; margin: 0 auto; padding: 24px 16px 96px; }
 .view { display: none; }
@@ -903,6 +930,20 @@ html.dark .brand-sudoku-ico { color: var(--lav); }
   .site-footer { padding-bottom: 104px; }
 }
 
+/* At 375px the logo tile, sudoku icon, EN/MY segment, and theme button together
+   crowd the brand name, so its tail hides under the language segment. Tighten the
+   header only on narrow phones; 768px and wider are untouched. */
+@media (max-width: 400px) {
+  .header-inner { padding: 0 12px; gap: 8px; }
+  .brand { gap: 8px; }
+  .brand-tile { width: 36px; height: 36px; border-radius: 10px; }
+  .brand-tile img { width: 28px; height: 28px; }
+  .site-header .brand-sudoku-ico { width: 22px; height: 22px; }
+  .brand-name { font-size: 17px; }
+  .site-header .seg button { padding: 6px 10px; }
+  .site-header .icon-btn { width: 36px; height: 36px; }
+}
+
 /* Win overlay card holds the confetti host. */
 .board-overlay-card { position: relative; }
 /* Account avatar holds an SVG animal face. */
@@ -1010,6 +1051,16 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     </button>
   </div>
 </header>
+
+<nav class="main-nav" aria-label="Main navigation">
+  <div class="main-nav-inner">
+    <a href="#home" data-nav="home" class="on" data-i18n="Home">Home</a>
+    <a href="#levels" data-nav="levels" data-i18n="Levels">Levels</a>
+    <a href="#board" data-nav="board" data-i18n="Play">Play</a>
+    <a href="#account" data-nav="account" data-i18n="Account">Account</a>
+    <a href="#settings" data-nav="settings" data-i18n="Settings">Settings</a>
+  </div>
+</nav>
 
 <main class="page">
 
@@ -1650,10 +1701,10 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
   '1.0.0': [
     'NES:Sudoku is here: 100 levels from Easy to Expert, each with exactly one solution.',
@@ -1683,12 +1734,16 @@ const WHATS_NEW = {
     'Choose where the game toolbar sits: below, above or beside the board.',
     'Sudoku icon beside the logo in the header and on the loading screen.',
     'Patch Notes view: the full version history, from the footer and Settings.'
+  ],
+  '1.1.1': [
+    'Navigation now works on iPad and desktop: the main menu sits under the header on wider screens, so Home, Levels, Play, Account and Settings are always one tap away.'
   ]
 };
 /* Patch Notes dates, one per version. Add a date here when a new version ships. */
 const VERSION_DATES = {
   '1.0.0': 'Dec 9, 2026',
-  '1.1.0': 'Dec 10, 2026'
+  '1.1.0': 'Dec 10, 2026',
+  '1.1.1': 'Dec 10, 2026'
 };
 
 /* ---------------- Small helpers ---------------- */
