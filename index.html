@@ -382,6 +382,14 @@ html.dark .theme-pick.on { color: var(--lav); }
 .sw-christmas i { background: #fdf6ec; }
 .sw-christmas i:nth-child(odd) { background: #bbf7d0; }
 .sw-christmas i:nth-child(3n) { background: #fecaca; }
+.sw-mint i { background: #f0fdf4; }
+.sw-mint i:nth-child(odd) { background: #bbf7d0; }
+.sw-peach i { background: #fff7ed; }
+.sw-peach i:nth-child(odd) { background: #fed7aa; }
+.sw-sky i { background: #f0f9ff; }
+.sw-sky i:nth-child(odd) { background: #bae6fd; }
+.sw-rose i { background: #fff1f2; }
+.sw-rose i:nth-child(odd) { background: #fecdd3; }
 
 /* ---------- Level select ---------- */
 .level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
@@ -461,6 +469,10 @@ html.dark .level-btn.done .lv-num { color: var(--lav); }
 .board.theme-ocean { --b-bg: #eef6fb; --b-line: #a8c8dc; --b-thick: #075985; --b-given: #082f49; --b-user: #0369a1; --b-peer: #dcecf7; --b-same: #cbe2f2; --b-sel: #bfe0f2; --b-err: #dc2626; --b-note: #4b7a99; }
 .board.theme-sunset { --b-bg: #fdf3ec; --b-line: #eec9ae; --b-thick: #9a3412; --b-given: #431407; --b-user: #c2410c; --b-peer: #fbe9da; --b-same: #f9dcc4; --b-sel: #f8d3b8; --b-err: #dc2626; --b-note: #a16207; }
 .board.theme-christmas { --b-bg: #fdf6ec; --b-line: #d9b45b; --b-thick: #b91c1c; --b-given: #7f1d1d; --b-user: #166534; --b-peer: #fef3c7; --b-same: #fde68a; --b-sel: #fcd34d; --b-err: #dc2626; --b-note: #92400e; }
+.board.theme-mint { --b-bg: #f0fdf4; --b-line: #a7d8bd; --b-thick: #14532d; --b-given: #052e16; --b-user: #16a34a; --b-peer: #dcfce7; --b-same: #bbf7d0; --b-sel: #86efac; --b-err: #dc2626; --b-note: #4d7c5f; }
+.board.theme-peach { --b-bg: #fff7ed; --b-line: #f2c9a4; --b-thick: #7c2d12; --b-given: #431407; --b-user: #ea580c; --b-peer: #ffedd5; --b-same: #fed7aa; --b-sel: #fdba74; --b-err: #dc2626; --b-note: #9a6a3f; }
+.board.theme-sky { --b-bg: #f0f9ff; --b-line: #a8cbe8; --b-thick: #075985; --b-given: #0c4a6e; --b-user: #0284c7; --b-peer: #e0f2fe; --b-same: #d0e9fb; --b-sel: #bae6fd; --b-err: #dc2626; --b-note: #4b7a99; }
+.board.theme-rose { --b-bg: #fff5f7; --b-line: #f3b8c6; --b-thick: #881337; --b-given: #4c0519; --b-user: #be185d; --b-peer: #fde8ee; --b-same: #fbd5de; --b-sel: #f8bcc9; --b-err: #dc2626; --b-note: #9d5c6e; }
 
 /* ---------- Board controls ---------- */
 .board-controls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
@@ -533,11 +545,6 @@ html.dark .ctl-btn.on { color: var(--lav); }
 
 /* ---------- Footer ---------- */
 .site-footer { max-width: 1080px; margin: 0 auto; padding: 8px 16px 48px; color: var(--muted); font-size: 14px; }
-.footer-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-.footer-block { padding: 20px; }
-.footer-block h3 { color: var(--ink); font-size: 16px; margin-bottom: 4px; }
-.footer-block p { margin-bottom: 14px; }
-.footer-block .btn { width: 100%; }
 .version-line { font-weight: 600; color: var(--ink); }
 .credit-line { display: flex; align-items: center; gap: 9px; margin-top: 10px; color: var(--ink); font-weight: 600; }
 .credit-tile { width: 26px; height: 26px; border-radius: 7px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
@@ -563,14 +570,22 @@ html.dark .ctl-btn.on { color: var(--lav); }
 .wn-card h2, .modal-card h2 { font-size: 20px; margin-bottom: 10px; }
 .wn-ver { font-weight: 700; margin-top: 12px; color: var(--lav-deep); }
 html.dark .wn-ver { color: var(--lav); }
-/* Patch Notes: newest version first, one card per version. */
-.patch-list { display: grid; gap: 14px; margin-top: 18px; }
-.patch-card { padding: 18px 20px; }
-.patch-card h2 { font-size: 17px; }
-.patch-card h2 .patch-date { color: var(--muted); font-weight: 600; font-size: 14px; }
-.patch-card ul { margin: 10px 0 0 18px; color: var(--ink); }
-.patch-card li { margin-bottom: 5px; line-height: 1.5; }
-.patch-card li:last-child { margin-bottom: 0; }
+/* Patch Notes timeline: newest first, one entry per version on a hairline rail. */
+.patch-list { position: relative; margin-top: 18px; padding-left: 28px; }
+.patch-list::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: var(--line-strong); border-radius: 2px; }
+.patch-item { position: relative; padding-bottom: 24px; }
+.patch-item:last-child { padding-bottom: 4px; }
+.patch-item::before { content: ""; position: absolute; left: -28px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--lav); box-sizing: border-box; }
+.patch-item.latest::before { background: var(--lav); box-shadow: 0 0 0 3px var(--lav-ring); }
+.patch-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.patch-ver { display: inline-flex; align-items: center; font-family: var(--font-head); font-weight: 700; font-size: 15px; color: var(--lav-deep); background: var(--lav-soft); border-radius: 999px; padding: 3px 12px; }
+html.dark .patch-ver { color: var(--lav); }
+.patch-latest { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: var(--lav); border-radius: 999px; padding: 3px 9px; }
+.patch-date { font-size: 13px; font-weight: 600; color: var(--muted); }
+.patch-item ul { list-style: none; margin: 10px 0 0; }
+.patch-item li { position: relative; padding-left: 16px; margin-bottom: 6px; line-height: 1.5; color: var(--ink); }
+.patch-item li:last-child { margin-bottom: 0; }
+.patch-item li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--lav); }
 .wn-card ul, .modal-card ul { padding-left: 20px; }
 .wn-card li, .modal-card li { margin: 5px 0; }
 .terms-gate { position: fixed; inset: 0; z-index: 130; background: var(--bg); overflow-y: auto; display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; }
@@ -615,6 +630,8 @@ html.dark .bottom-nav a.on { color: var(--lav); }
 .bottom-nav .nav-play .nav-play-ico svg { width: 20px; height: 20px; }
 
 /* ---------- Contact and coffee ---------- */
+.support-sub { font-size: 19px; font-weight: 700; margin: 26px 0 0; }
+.support-sub:first-of-type { margin-top: 2px; }
 .contact-card, .coffee-form-card { padding: 20px; max-width: 560px; }
 .donate-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .donate-qr-card { padding: 20px; text-align: center; }
@@ -797,6 +814,8 @@ html.dark .daily-card .daily-ico { color: var(--lav); }
 /* Theme picker: locked themes show a lock and an XP cost. */
 .theme-pick.locked { opacity: 0.75; }
 .theme-pick .theme-cost { font-size: 11px; font-weight: 700; color: var(--amber); display: inline-flex; align-items: center; gap: 3px; }
+.theme-pick .theme-free { font-size: 11px; font-weight: 700; color: #15803d; background: #dcfce7; border-radius: 999px; padding: 2px 8px; }
+html.dark .theme-pick .theme-free { color: #86efac; background: rgba(34, 197, 94, 0.2); }
 .theme-pick .theme-cost svg { width: 12px; height: 12px; }
 .theme-pick .theme-lock { position: absolute; top: 6px; right: 6px; color: var(--muted); }
 .theme-pick { position: relative; }
@@ -965,7 +984,6 @@ html.dark .brand-sudoku-ico { color: var(--lav); }
   .kpi-grid { grid-template-columns: 1fr 1fr; }
   .kpi:last-child { grid-column: 1 / -1; }
   .diff-grid { grid-template-columns: 1fr 1fr; }
-  .footer-blocks { grid-template-columns: 1fr; }
   .brand-tag { display: none; }
   .hero-balance .hero-amount { font-size: 34px; }
   .donate-layout { grid-template-columns: 1fr; }
@@ -1366,7 +1384,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     </div>
     <div class="card set-card" style="max-width: 680px; margin-top: 16px;">
       <p class="note"><span data-i18n="About">About</span> &middot; <span class="version-line" id="settingsVersion" data-no-i18n></span></p>
-      <p class="note" style="margin-top: 6px;"><a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#contact" data-i18n="Contact us">Contact us</a></p>
+      <p class="note" style="margin-top: 6px;"><a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#support" data-i18n="Support">Support</a></p>
     </div>
   </section>
 
@@ -1422,12 +1440,14 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     </div>
   </section>
 
-  <!-- ================= CONTACT ================= -->
-  <section class="view" id="view-contact">
+  <!-- ================= SUPPORT ================= -->
+  <section class="view" id="view-support">
     <div class="view-head">
-      <h1 data-i18n="Contact us">Contact us</h1>
-      <p class="view-desc" data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
+      <h1 data-i18n="Support">Support</h1>
+      <p class="view-desc" data-i18n="Questions, or a cup of coffee to keep NES:Sudoku free.">Questions, or a cup of coffee to keep NES:Sudoku free.</p>
     </div>
+    <h2 class="support-sub" data-i18n="Contact us">Contact us</h2>
+    <p class="view-desc" data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
     <div class="card contact-card">
       <form id="contactForm">
         <div class="field">
@@ -1447,14 +1467,9 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
         <p class="note" style="margin-top: 10px;"><span data-i18n="Email">Email</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
       </form>
     </div>
-  </section>
 
-  <!-- ================= COFFEE ================= -->
-  <section class="view" id="view-coffee">
-    <div class="view-head">
-      <h1 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h1>
-      <p class="view-desc" data-i18n="Help keep NES:Sudoku free with a cup of coffee.">Help keep NES:Sudoku free with a cup of coffee.</p>
-    </div>
+    <h2 class="support-sub" data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h2>
+    <p class="view-desc" data-i18n="Help keep NES:Sudoku free with a cup of coffee.">Help keep NES:Sudoku free with a cup of coffee.</p>
     <div class="donate-layout">
       <div class="card donate-qr-card">
         <img class="donate-qr" src="kbzpay-qr.jpg" alt="KBZPay QR code to buy the creator a cup of coffee">
@@ -1603,24 +1618,12 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 </main>
 
 <footer class="site-footer">
-  <div class="footer-blocks">
-    <div class="card footer-block">
-      <h3 data-i18n="Contact us">Contact us</h3>
-      <p data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
-      <a class="btn" href="#contact" data-i18n="Contact us">Contact us</a>
-    </div>
-    <div class="card footer-block">
-      <h3 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h3>
-      <p data-i18n="Help keep NES:Sudoku free with a cup of coffee.">Help keep NES:Sudoku free with a cup of coffee.</p>
-      <a class="btn" href="#coffee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M8 2.5c0 1.2 1.2 1.2 1.2 2.4"/><path d="M12.5 2.5c0 1.2 1.2 1.2 1.2 2.4"/></svg><span data-i18n="Buy a coffee">Buy a coffee</span></a>
-    </div>
-  </div>
   <p data-i18n="NES:Sudoku runs fully in your browser. Your progress stays on your device.">NES:Sudoku runs fully in your browser. Your progress stays on your device.</p>
   <p class="version-line" id="footerVersion" data-no-i18n></p>
   <p class="credit-line"><span class="credit-tile"><img src="hez-lab-logo.png" alt="HEZ Lab logo"></span><span data-i18n="Developed by HEZ Lab">Developed by HEZ Lab</span></p>
   <p class="support-line"><span data-i18n="Support">Support</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
   <p class="footer-links">
-    <a href="#" id="whatsNewLink" data-i18n="What's New">What's New</a> &middot; <a href="#patchnotes" data-i18n="Patch Notes">Patch Notes</a> &middot; <a href="#history" data-i18n="History of Sudoku">History of Sudoku</a> &middot; <a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#contact" data-i18n="Contact us">Contact us</a> &middot; <a href="#coffee" data-i18n="Buy a coffee">Buy a coffee</a> &middot; <a href="https://nes-digital-hub.vercel.app" target="_blank" rel="noopener" data-i18n="Support us at NES Digital Hub">Support us at NES Digital Hub</a>
+    <a href="#" id="whatsNewLink" data-i18n="What's New">What's New</a> &middot; <a href="#patchnotes" data-i18n="Patch Notes">Patch Notes</a> &middot; <a href="#history" data-i18n="History of Sudoku">History of Sudoku</a> &middot; <a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#support" data-i18n="Support">Support</a> &middot; <a href="https://nes-digital-hub.vercel.app" target="_blank" rel="noopener" data-i18n="Support us at NES Digital Hub">Support us at NES Digital Hub</a>
   </p>
 </footer>
 
@@ -1701,10 +1704,10 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
   '1.0.0': [
     'NES:Sudoku is here: 100 levels from Easy to Expert, each with exactly one solution.',
@@ -1737,13 +1740,19 @@ const WHATS_NEW = {
   ],
   '1.1.1': [
     'Navigation now works on iPad and desktop: the main menu sits under the header on wider screens, so Home, Levels, Play, Account and Settings are always one tap away.'
+  ],
+  '1.1.2': [
+    'Patch Notes got a fresh timeline look: versions in order with a Latest tag on the newest one.',
+    'Four new board themes, free for everyone: Mint, Peach, Sky and Rose.',
+    'Support is now one page: Contact us and Buy a coffee together, instead of repeating in the footer.'
   ]
 };
 /* Patch Notes dates, one per version. Add a date here when a new version ships. */
 const VERSION_DATES = {
   '1.0.0': 'Dec 9, 2026',
   '1.1.0': 'Dec 10, 2026',
-  '1.1.1': 'Dec 10, 2026'
+  '1.1.1': 'Dec 10, 2026',
+  '1.1.2': 'Dec 10, 2026'
 };
 
 /* ---------------- Small helpers ---------------- */
@@ -1851,7 +1860,7 @@ function dailyLevelFor(dateISO) {
   return (Math.abs(h) % 100) + 1;
 }
 /* Theme costs in XP. Classic is free. */
-const THEME_COSTS = { classic: 0, dark: 100, forest: 200, ocean: 300, sunset: 400, christmas: 250 };
+const THEME_COSTS = { classic: 0, dark: 100, forest: 200, ocean: 300, sunset: 400, christmas: 250, mint: 0, peach: 0, sky: 0, rose: 0 };
 /* Achievement badges: key, requirement check on the progress record. */
 const BADGES = [
   { key: 'first-win', check: p => Object.keys(p.completed || {}).length >= 1 },
@@ -1956,6 +1965,7 @@ const I18N_EN = {
   'Delete every account, level, and coffee record from this device. This cannot be undone.': 'Delete every account, level, and coffee record from this device. This cannot be undone.',
   'Clear data': 'Clear data', 'About': 'About',
   'Contact us': 'Contact us', 'Ask us anything, we will get back to you.': 'Ask us anything, we will get back to you.',
+  'Questions, or a cup of coffee to keep NES:Sudoku free.': 'Questions, or a cup of coffee to keep NES:Sudoku free.',
   'Your name (optional)': 'Your name (optional)', 'Your question': 'Your question',
   'Write your question here': 'Write your question here', 'Send': 'Send',
   'Message us on Telegram': 'Message us on Telegram', 'Email us': 'Email us',
@@ -1992,7 +2002,7 @@ const I18N_EN = {
   'Back in about': 'Back in about', 'Almost done, checking...': 'Almost done, checking...',
   'Lofi while you wait': 'Lofi while you wait', 'Music unavailable right now': 'Music unavailable right now',
   'Your time': 'Your time', 'Best time': 'Best time', 'Mistakes': 'Mistakes',
-  'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset',
+  'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset', 'Mint': 'Mint', 'Peach': 'Peach', 'Sky': 'Sky', 'Rose': 'Rose', 'Free': 'Free', 'Latest': 'Latest',
   'Levels 1-25': 'Levels 1-25', 'Levels 26-50': 'Levels 26-50', 'Levels 51-75': 'Levels 51-75', 'Levels 76-100': 'Levels 76-100',
   'Level': 'Level', 'Next level': 'Next level', 'Replay': 'Replay', 'Retry level': 'Retry level',
   'Resume': 'Resume', 'Restart level': 'Restart level',
@@ -2223,6 +2233,7 @@ const I18N_MY = {
   'Delete every account, level, and coffee record from this device. This cannot be undone.': 'ဒီစက်ပေါ်က အကောင့်၊ အဆင့်၊ ကော်ဖီ မှတ်တမ်းအားလုံးကို ဖျက်မယ်။ ပြန်ပြင်လို့ မရပါဘူး။',
   'Clear data': 'ဒေတာ ရှင်းမယ်', 'About': 'အကြောင်း',
   'Contact us': 'ဆက်သွယ်ရန်', 'Ask us anything, we will get back to you.': 'ဘာမဆို မေးနိုင်ပါတယ်၊ ပြန်ဖြေပေးပါ့မယ်။',
+  'Questions, or a cup of coffee to keep NES:Sudoku free.': 'မေးခွန်းများ မေးနိုင်သလို၊ NES:Sudoku အခမဲ့ ဆက်ရှိနေဖို့ ကော်ဖီတစ်ခွက်လည်း ဝယ်ပေးနိုင်ပါတယ်။',
   'Your name (optional)': 'သင့်နာမည် (မထည့်လည်းရ)', 'Your question': 'သင့်မေးခွန်း',
   'Write your question here': 'မေးခွန်းကို ဒီမှာ ရေးပါ', 'Send': 'ပို့မယ်',
   'Message us on Telegram': 'Telegram မှာ စာပို့ပါ', 'Email us': 'အီးမေးလ်ပို့ပါ',
@@ -2259,7 +2270,7 @@ const I18N_MY = {
   'Back in about': 'ပြန်လာရန် ခန့်မှန်းခြေ', 'Almost done, checking...': 'ပြီးခါနီးပါပြီ၊ စစ်ဆေးနေပါသည်...',
   'Lofi while you wait': 'စောင့်နေတုန်း Lofi နားထောင်ပါ', 'Music unavailable right now': 'ဂီတကို အခုဖွင့်လို့မရသေးပါ',
   'Your time': 'သင့်အချိန်', 'Best time': 'အကောင်းဆုံး အချိန်', 'Mistakes': 'အမှားများ',
-  'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset',
+  'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset', 'Mint': 'Mint', 'Peach': 'Peach', 'Sky': 'Sky', 'Rose': 'Rose', 'Free': 'အခမဲ့', 'Latest': 'အသစ်ဆုံး',
   'Levels 1-25': 'အဆင့် ၁-၂၅', 'Levels 26-50': 'အဆင့် ၂၆-၅၀', 'Levels 51-75': 'အဆင့် ၅၁-၇၅', 'Levels 76-100': 'အဆင့် ၇၆-၁၀၀',
   'Level': 'အဆင့်', 'Next level': 'နောက်အဆင့်', 'Replay': 'ပြန်ကစားမယ်', 'Retry level': 'အဆင့် ပြန်ကြိုးစားမယ်',
   'Resume': 'ဆက်ကစားမယ်', 'Restart level': 'အဆင့် အစက ပြန်စမယ်',
@@ -2501,11 +2512,14 @@ function toast(msg) {
 }
 
 /* ---------------- Router ---------------- */
-const ROUTES = ['home', 'levels', 'board', 'account', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'tutorial', 'history', 'patchnotes'];
+const ROUTES = ['home', 'levels', 'board', 'account', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'support', 'tutorial', 'history', 'patchnotes'];
 let currentRoute = 'home';
 function route() {
   const hash = (location.hash || '#home').replace(/^#/, '');
-  const name = ROUTES.indexOf(hash) >= 0 ? hash : 'home';
+  let name = ROUTES.indexOf(hash) >= 0 ? hash : 'home';
+  /* Support dedupe: #contact and #coffee are old links to the one Support
+     view, which holds both the Contact us block and the Buy a coffee block. */
+  if (name === 'contact' || name === 'coffee') name = 'support';
   currentRoute = name;
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.getAttribute('data-nav') === name));
@@ -2516,7 +2530,7 @@ function route() {
   if (name === 'board') Board.onShow();
   if (name === 'account') Account.render();
   if (name === 'settings') Settings.render();
-  if (name === 'coffee') Coffee.renderList();
+  if (name === 'support') Coffee.renderList();
   if (name === 'tutorial') Tutorial.render();
   if (name === 'patchnotes') renderPatchNotes();
 }
@@ -2585,10 +2599,12 @@ function renderPatchNotes() {
     for (let i = 0; i < 3; i++) { if (pa[i] !== pb[i]) return pb[i] - pa[i]; }
     return 0;
   });
-  list.innerHTML = vers.map(v =>
-    '<div class="card patch-card"><h2>v' + esc(v) +
-    (VERSION_DATES[v] ? ' <span class="patch-date">&middot; ' + esc(VERSION_DATES[v]) + '</span>' : '') +
-    '</h2><ul>' + (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></div>'
+  list.innerHTML = vers.map((v, i) =>
+    '<div class="patch-item' + (i === 0 ? ' latest' : '') + '"><div class="patch-head">' +
+    '<span class="patch-ver">v' + esc(v) + '</span>' +
+    (i === 0 ? '<span class="patch-latest">' + esc(t('Latest')) + '</span>' : '') +
+    (VERSION_DATES[v] ? '<span class="patch-date">' + esc(VERSION_DATES[v]) + '</span>' : '') +
+    '</div><ul>' + (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></div>'
   ).join('');
 }
 function maybeShowWhatsNew() {
@@ -3057,13 +3073,21 @@ const THEMES = [
   { key: 'forest', label: 'Forest' },
   { key: 'ocean', label: 'Ocean' },
   { key: 'sunset', label: 'Sunset' },
-  { key: 'christmas', label: 'Christmas' }
+  { key: 'christmas', label: 'Christmas' },
+  { key: 'mint', label: 'Mint' },
+  { key: 'peach', label: 'Peach' },
+  { key: 'sky', label: 'Sky' },
+  { key: 'rose', label: 'Rose' }
 ];
+/* Free board themes: unlocked for every account, no XP needed.
+   normalizeProgress adds them to existing accounts, so nobody has to unlock them.
+   Always copy with .slice() before storing, the array is shared. */
+const FREE_THEMES = ['classic', 'mint', 'peach', 'sky', 'rose'];
 function renderThemePicker(el, current) {
   if (!el) return;
   const acc = Account.get();
   const p = acc ? acc.progress : null;
-  const unlocked = (p && p.unlockedThemes) || ['classic'];
+  const unlocked = (p && p.unlockedThemes) || FREE_THEMES;
   el.innerHTML = THEMES.map(th => {
     const cost = Core.THEME_COSTS[th.key] || 0;
     const isLocked = unlocked.indexOf(th.key) < 0;
@@ -3071,14 +3095,14 @@ function renderThemePicker(el, current) {
       (isLocked ? '<span class="theme-lock">' + Icons.lockSm(12) + '</span>' : '') +
       '<span class="theme-swatch sw-' + th.key + '"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
       '<span>' + Core.esc(Core.t(th.label)) + '</span>' +
-      (isLocked ? '<span class="theme-cost">' + Icons.lockSm(12) + '<span class="num">' + cost + ' ' + Core.esc(Core.t('XP')) + '</span></span>' : '') +
+      (isLocked ? '<span class="theme-cost">' + Icons.lockSm(12) + '<span class="num">' + cost + ' ' + Core.esc(Core.t('XP')) + '</span></span>' : (cost === 0 ? '<span class="theme-free">' + Core.esc(Core.t('Free')) + '</span>' : '')) +
       '</button>';
   }).join('');
   el.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', async () => {
     const key = b.getAttribute('data-theme');
     const a2 = Account.get();
     const p2 = a2 ? a2.progress : null;
-    const unlocked2 = (p2 && p2.unlockedThemes) || ['classic'];
+    const unlocked2 = (p2 && p2.unlockedThemes) || FREE_THEMES;
     if (unlocked2.indexOf(key) < 0) {
       const res = await Account.unlockTheme(key);
       if (!res.ok) {
@@ -3117,7 +3141,7 @@ const Account = (() => {
       totalTimeMs: 0, playTimeMs: 0, breakShownFor: 0,
       current: null, theme: 'classic', difficulty: 'easy',
       lives: 3, powers: { hint: 0, secondChance: 0, freeze: 0, eraseAll: 0 },
-      xp: 0, xpTotal: 0, unlockedThemes: ['classic'], avatar: 'fox',
+      xp: 0, xpTotal: 0, unlockedThemes: FREE_THEMES.slice(), avatar: 'fox',
       badges: {}, perfectLevels: {}, dailyDone: {}, tutorialDone: false,
       toolsShown: [], toolbarPos: 'below'
     };
@@ -3135,8 +3159,10 @@ const Account = (() => {
       }
     });
     if (!p.streak) p.streak = { count: 0, lastDate: '' };
-    if (!Array.isArray(p.unlockedThemes)) p.unlockedThemes = ['classic'];
-    if (p.unlockedThemes.indexOf('classic') < 0) p.unlockedThemes.unshift('classic');
+    if (!Array.isArray(p.unlockedThemes)) p.unlockedThemes = FREE_THEMES.slice();
+    /* Free themes are unlocked for everyone: add any missing ones to
+       accounts created before v1.1.2, no XP charged. */
+    FREE_THEMES.forEach(k => { if (p.unlockedThemes.indexOf(k) < 0) p.unlockedThemes.push(k); });
     if (!p.powers) p.powers = { hint: 0, secondChance: 0, freeze: 0, eraseAll: 0 };
     if (Avatars.KEYS.indexOf(p.avatar) < 0) p.avatar = 'fox';
     if (['below', 'above', 'beside'].indexOf(p.toolbarPos) < 0) p.toolbarPos = 'below';
@@ -3211,7 +3237,7 @@ const Account = (() => {
     if (!current) return { ok: false, need: 0 };
     const cost = Core.THEME_COSTS[key] || 0;
     const p = current.progress;
-    if (!p.unlockedThemes) p.unlockedThemes = ['classic'];
+    if (!p.unlockedThemes) p.unlockedThemes = FREE_THEMES.slice();
     if (p.unlockedThemes.indexOf(key) >= 0) return { ok: true };
     if ((p.xp || 0) < cost) return { ok: false, need: cost - (p.xp || 0) };
     p.xp = (p.xp || 0) - cost;
