@@ -121,8 +121,7 @@ img, svg { display: block; }
 .maintenance-logo { width: 72px; height: 72px; object-fit: contain; }
 .maintenance-inner h1 { font-size: 24px; }
 .maintenance-inner p { color: var(--muted); }
-.maintenance-timer { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.maintenance-timer.checking { font-size: 16px; color: var(--muted); }
+.maintenance-timer { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .lofi { margin-top: 10px; width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); }
 .lofi-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
 .lofi-row { display: flex; align-items: center; gap: 10px; }
@@ -570,13 +569,28 @@ html.dark .ctl-btn.on { color: var(--lav); }
 .wn-card h2, .modal-card h2 { font-size: 20px; margin-bottom: 10px; }
 .wn-ver { font-weight: 700; margin-top: 12px; color: var(--lav-deep); }
 html.dark .wn-ver { color: var(--lav); }
-/* Patch Notes timeline: newest first, one entry per version on a hairline rail. */
-.patch-list { position: relative; margin-top: 18px; padding-left: 28px; }
-.patch-list::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: var(--line-strong); border-radius: 2px; }
-.patch-item { position: relative; padding-bottom: 24px; }
+/* Patch Notes as a winding path: a dashed trail with milestone stops.
+   Phone: single side, alternate stops step right so the path winds.
+   Tablet and up: the trail runs down the middle and stops alternate
+   left and right. Newest first, Latest tag on the newest stop only. */
+.patch-list { position: relative; margin-top: 18px; padding-left: 34px; }
+.patch-list::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 0; border-left: 3px dashed var(--lav); }
+.patch-item { position: relative; padding-bottom: 28px; }
 .patch-item:last-child { padding-bottom: 4px; }
-.patch-item::before { content: ""; position: absolute; left: -28px; top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--lav); box-sizing: border-box; }
-.patch-item.latest::before { background: var(--lav); box-shadow: 0 0 0 3px var(--lav-ring); }
+.patch-item::before { content: ""; position: absolute; left: -34px; top: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); border: 3px solid var(--lav); box-sizing: border-box; }
+.patch-item.latest::before { background: var(--lav); box-shadow: 0 0 0 4px var(--lav-ring); }
+/* Zigzag on the phone: alternate entries step right, the stops stay on the trail. */
+.patch-item:nth-child(even) .patch-head, .patch-item:nth-child(even) > ul { margin-left: 12px; }
+@media (min-width: 768px) {
+  .patch-list { padding-left: 0; }
+  .patch-list::before { left: 50%; margin-left: -1px; top: 16px; bottom: 16px; }
+  .patch-item { width: calc(50% - 30px); }
+  .patch-item:nth-child(odd) { margin-right: auto; }
+  .patch-item:nth-child(even) { margin-left: auto; }
+  .patch-item:nth-child(even) .patch-head, .patch-item:nth-child(even) > ul { margin-left: 0; }
+  .patch-item:nth-child(odd)::before { left: calc(100% + 18px); }
+  .patch-item:nth-child(even)::before { left: -42px; }
+}
 .patch-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .patch-ver { display: inline-flex; align-items: center; font-family: var(--font-head); font-weight: 700; font-size: 15px; color: var(--lav-deep); background: var(--lav-soft); border-radius: 999px; padding: 3px 12px; }
 html.dark .patch-ver { color: var(--lav); }
@@ -785,6 +799,7 @@ html.dark .daily-card .daily-ico { color: var(--lav); }
 .daily-card .daily-main { flex: 1; min-width: 0; }
 .daily-card h3 { font-size: 16px; }
 .daily-card p { font-size: 13.5px; color: var(--muted); }
+.daily-card .daily-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .fact-card { padding: 16px 20px; display: flex; gap: 12px; align-items: flex-start; }
 .fact-card .fact-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--amber-soft); color: var(--amber); display: grid; place-items: center; flex-shrink: 0; }
 .fact-card .fact-ico svg { width: 19px; height: 19px; }
@@ -1029,7 +1044,7 @@ html.dark .brand-sudoku-ico { color: var(--lav); }
     <img class="maintenance-logo" src="logo-lavender.png" alt="">
     <h1 data-i18n="Under maintenance">Under maintenance</h1>
     <p data-i18n="We're updating NES:Sudoku. We'll be back soon.">We're updating NES:Sudoku. We'll be back soon.</p>
-    <p class="maintenance-timer" id="maintenanceTimer">Back in about 10:00</p>
+    <p class="maintenance-timer" id="maintenanceTimer">Under maintenance for 00:00:00</p>
     <div class="lofi" id="lofiPlayer">
       <p class="lofi-title" data-i18n="Lofi while you wait">Lofi while you wait</p>
       <div class="lofi-row">
@@ -1729,10 +1744,10 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
   '1.0.0': [
     'NES:Sudoku is here: 100 levels from Easy to Expert, each with exactly one solution.',
@@ -1776,6 +1791,11 @@ const WHATS_NEW = {
     'Level select now pages through levels 25 at a time, with a jump-to-level box and a button to go to your next level.',
     'The win screen now rotates Try NES Tools, Try NES Finance and Try NES:Focus every 5 completed levels.',
     'Completed counts no longer stop at 100, and Grandmaster stays the top rank.'
+  ],
+  '1.2.1': [
+    'Puzzle of the day is now its own puzzle, seeded by the date, so every day brings a fresh one and the same puzzle for everyone that day. It refreshes at midnight even if the app stays open, and the card shows how many daily puzzles you have solved.',
+    'Patch Notes is now a winding path: each version is a milestone stop along a dashed trail, newest first with a Latest tag on the newest one.',
+    'Maintenance screen now shows a stopwatch counting up, "Under maintenance for 00:00:00", instead of a made-up 10-minute countdown.'
   ]
 };
 /* Patch Notes dates, one per version. Add a date here when a new version ships. */
@@ -1784,7 +1804,8 @@ const VERSION_DATES = {
   '1.1.0': 'Dec 10, 2026',
   '1.1.1': 'Dec 10, 2026',
   '1.1.2': 'Dec 10, 2026',
-  '1.2.0': 'Dec 10, 2026'
+  '1.2.0': 'Dec 10, 2026',
+  '1.2.1': '10 Dec 2026'
 };
 
 /* ---------------- Small helpers ---------------- */
@@ -1885,11 +1906,24 @@ function playerLevelInfo(total) {
     level++;
   }
 }
-/* Puzzle of the day: one level per date, seeded by the date string. */
-function dailyLevelFor(dateISO) {
-  let h = 2166136261;
-  for (let i = 0; i < dateISO.length; i++) { h ^= dateISO.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (Math.abs(h) % 100) + 1;
+/* Puzzle of the day rollover: the daily puzzle belongs to one calendar
+   day. The home card only re-renders on navigation, so an app left open
+   past midnight would keep showing yesterday's puzzle. A quiet check
+   every 30 seconds catches the date change, re-renders the daily card,
+   and retires a daily game still open from yesterday, so yesterday's
+   puzzle can no longer be finished for today. */
+let lastDailyDate = '';
+function checkDailyRollover(today) {
+  if (!lastDailyDate) { lastDailyDate = today; return false; }
+  if (today === lastDailyDate) return false;
+  lastDailyDate = today;
+  if (Board.onDailyRollover) Board.onDailyRollover();
+  if (Home.renderDailyCard) Home.renderDailyCard();
+  return true;
+}
+function startDailyRollover() {
+  lastDailyDate = todayISO();
+  setInterval(() => { try { checkDailyRollover(todayISO()); } catch (e) {} }, 30000);
 }
 /* Theme costs in XP. Classic is free. */
 const THEME_COSTS = { classic: 0, dark: 100, forest: 200, ocean: 300, sunset: 400, christmas: 250, mint: 0, peach: 0, sky: 0, rose: 0 };
@@ -2031,7 +2065,7 @@ const I18N_EN = {
   'Review terms': 'Review terms',
   'Under maintenance': 'Under maintenance',
   "We're updating NES:Sudoku. We'll be back soon.": "We're updating NES:Sudoku. We'll be back soon.",
-  'Back in about': 'Back in about', 'Almost done, checking...': 'Almost done, checking...',
+  'Under maintenance for': 'Under maintenance for',
   'Lofi while you wait': 'Lofi while you wait', 'Music unavailable right now': 'Music unavailable right now',
   'Your time': 'Your time', 'Best time': 'Best time', 'Mistakes': 'Mistakes',
   'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset', 'Mint': 'Mint', 'Peach': 'Peach', 'Sky': 'Sky', 'Rose': 'Rose', 'Free': 'Free', 'Latest': 'Latest',
@@ -2125,6 +2159,8 @@ const I18N_EN = {
   'Congratulations, you reached player level': 'Congratulations, you reached player level',
   'Puzzle of the day': 'Puzzle of the day',
   'Play the daily puzzle': 'Play the daily puzzle',
+  'Daily puzzles solved': 'Daily puzzles solved',
+  'A new day has begun. Today has a new daily puzzle.': 'A new day has begun. Today has a new daily puzzle.',
   'Done': 'Done',
   'Streak': 'Streak',
   'Try NES Tools': 'Try NES Tools',
@@ -2307,7 +2343,7 @@ const I18N_MY = {
   'Review terms': 'စည်းကမ်းချက်တွေ ပြန်ကြည့်မယ်',
   'Under maintenance': 'ပြုပြင်ထိန်းသိမ်းနေပါသည်',
   "We're updating NES:Sudoku. We'll be back soon.": 'NES:Sudoku ကို အပ်ဒိတ်လုပ်နေပါသည်။ မကြာမီ ပြန်လာပါမည်။',
-  'Back in about': 'ပြန်လာရန် ခန့်မှန်းခြေ', 'Almost done, checking...': 'ပြီးခါနီးပါပြီ၊ စစ်ဆေးနေပါသည်...',
+  'Under maintenance for': 'ပြုပြင်ထိန်းသိမ်းနေသည်မှာ',
   'Lofi while you wait': 'စောင့်နေတုန်း Lofi နားထောင်ပါ', 'Music unavailable right now': 'ဂီတကို အခုဖွင့်လို့မရသေးပါ',
   'Your time': 'သင့်အချိန်', 'Best time': 'အကောင်းဆုံး အချိန်', 'Mistakes': 'အမှားများ',
   'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset', 'Mint': 'Mint', 'Peach': 'Peach', 'Sky': 'Sky', 'Rose': 'Rose', 'Free': 'အခမဲ့', 'Latest': 'အသစ်ဆုံး',
@@ -2401,6 +2437,8 @@ const I18N_MY = {
   'Congratulations, you reached player level': 'ဂုဏ်ယူပါတယ်၊ ကစားသမား အဆင့်',
   'Puzzle of the day': 'နေ့စဉ် ပုစ္ဆာ',
   'Play the daily puzzle': 'နေ့စဉ် ပုစ္ဆာကို ကစားပါ',
+  'Daily puzzles solved': 'ပြီးမြောက်ခဲ့သော နေ့စဉ် ပုစ္ဆာများ',
+  'A new day has begun. Today has a new daily puzzle.': 'နေ့သစ်တစ်ခု စတင်ပါပြီ။ ဒီနေ့အတွက် ပုစ္ဆာအသစ် ရှိပါတယ်။',
   'Done': 'ပြီးပါပြီ',
   'Streak': 'ဆက်တိုက်',
   'Try NES Tools': 'NES Tools ကို စမ်းကြည့်ပါ',
@@ -2668,28 +2706,51 @@ function renderVersion() {
   if (s) s.textContent = v;
 }
 
-/* ---------------- Maintenance timer ----------------
-   Recursive setTimeout (not setInterval) with a try/catch around each
-   tick, so one bad tick can never kill the countdown. */
-function startMaintenanceTimer() {
+/* ---------------- Maintenance stopwatch ----------------
+   Counts UP from when maintenance first started, so the screen shows
+   how long the app has been down instead of a made-up countdown. The
+   start is saved in localStorage with the app version, so a reload
+   keeps counting from the same start, and a new maintenance window
+   (new version) starts fresh. Every 5 minutes the page reloads to
+   check whether maintenance is over. When the app is live again the
+   stored start is cleared. */
+const MAINT_START_KEY = 'nes_sudoku_maintenance_start';
+function maintenanceStartMs() {
+  try {
+    const raw = localStorage.getItem(MAINT_START_KEY);
+    if (!raw) return 0;
+    const parts = String(raw).split(':');
+    if (parts.length !== 2 || parts[0] !== APP_VERSION) return 0;
+    const ms = Number(parts[1]);
+    if (!isFinite(ms) || ms <= 0 || ms > Date.now()) return 0;
+    return ms;
+  } catch (e) { return 0; }
+}
+function fmtStopwatch(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+function startMaintenanceStopwatch() {
   const el = $('#maintenanceTimer');
   if (!el) return;
-  let left = 600;
+  let start = maintenanceStartMs();
+  if (!start) {
+    start = Date.now();
+    try { localStorage.setItem(MAINT_START_KEY, APP_VERSION + ':' + String(start)); } catch (e) {}
+  }
   const tick = () => {
-    try {
-      if (left <= 0) {
-        el.textContent = t('Almost done, checking...');
-        el.classList.add('checking');
-        setTimeout(() => location.reload(), 3000);
-        return;
-      }
-      const m = Math.floor(left / 60), s = left % 60;
-      el.textContent = t('Back in about') + ' ' + m + ':' + String(s).padStart(2, '0');
-      left--;
-    } catch (e) { /* keep counting even if one tick fails */ }
+    try { el.textContent = t('Under maintenance for') + ' ' + fmtStopwatch(Date.now() - start); }
+    catch (e) { /* keep counting even if one tick fails */ }
     setTimeout(tick, 1000);
   };
   tick();
+  /* Reload every 5 minutes to check whether maintenance is over. The
+     stored start survives the reload, so the stopwatch keeps counting. */
+  setTimeout(() => location.reload(), 5 * 60 * 1000);
+}
+function clearMaintenanceStart() {
+  try { localStorage.removeItem(MAINT_START_KEY); } catch (e) {}
 }
 
 /* ---------------- Lofi on the maintenance screen ----------------
@@ -2749,9 +2810,9 @@ return {
   setBootProgress, hideBootLoader, finishBoot,
   showTermsGate, hideTermsGate, updateTermsGate, setTermsReading,
   openWhatsNew, closeWhatsNew, maybeShowWhatsNew, renderVersion,
-  startMaintenanceTimer, initLofi, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
+  startMaintenanceStopwatch, clearMaintenanceStart, maintenanceStartMs, fmtStopwatch, initLofi, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
   yesterdayISO, bumpStreak, RANKS, rankFor, rankProgress, XP_BASE, xpForWin, playerLevelInfo,
-  dailyLevelFor, THEME_COSTS, BADGES, checkBadges, FACTS, pickFact, confetti,
+  checkDailyRollover, startDailyRollover, THEME_COSTS, BADGES, checkBadges, FACTS, pickFact, confetti,
   ROUTES
 };
 })();
@@ -3125,7 +3186,36 @@ const SudokuEngine = (() => {
     }
     return { level: lv, difficulty: difficultyOf(lv), puzzle: puzzle, solution: solution, givens: givens };
   }
-  return { generate, countSolutions, solveOne, difficultyOf, givensTarget, TARGETS };
+  /* Daily puzzle: seeded by the calendar date, not by a level number, so
+     every day has its own puzzle and the same puzzle for everyone that
+     day. A level-number seed only has 100 possible puzzles and repeats
+     within days (Dec 9 and Dec 12 both mapped to level 46); a 32-bit
+     date seed has no repeats in practice. Difficulty cycles Easy,
+     Medium, Hard, Expert by date hash. */
+  function dailySeed(dateISO) {
+    let h = 2166136261;
+    for (let i = 0; i < dateISO.length; i++) { h ^= dateISO.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function generateDaily(dateISO) {
+    const seed = dailySeed(dateISO);
+    const rand = mulberry32((0x9E3779B9 ^ Math.imul(seed, 2654435761)) >>> 0);
+    const solution = genFull(rand);
+    const puzzle = solution.slice();
+    const order = shuffled(Array.from({ length: 81 }, (_, i) => i), rand);
+    const difficulty = ['easy', 'medium', 'hard', 'expert'][seed % 4];
+    const target = TARGETS[difficulty];
+    let givens = 81;
+    for (let k = 0; k < order.length && givens > target; k++) {
+      const idx = order[k];
+      const backup = puzzle[idx];
+      puzzle[idx] = 0;
+      if (countSolutions(puzzle, 2, 500000) === 1) { givens--; }
+      else { puzzle[idx] = backup; }
+    }
+    return { level: 0, difficulty: difficulty, puzzle: puzzle, solution: solution, givens: givens, dailyDate: dateISO };
+  }
+  return { generate, generateDaily, countSolutions, solveOne, difficultyOf, givensTarget, TARGETS };
 })();
 /* ===== end SudokuEngine ===== */
 
@@ -3494,6 +3584,27 @@ const Home = (() => {
       '<div class="xp-bar"><i style="width:' + Math.round(pl.xpInto / pl.xpNeeded * 100) + '%;"></i></div>' +
       '<p class="rank-sub"><span class="num">' + pl.xpInto + ' / ' + pl.xpNeeded + ' ' + Core.esc(t('XP')) + '</span> · ' + Core.esc(t('XP to next level')) + '</p></div>';
   }
+  /* Daily card, its own render so the midnight rollover watcher can
+     refresh it without re-rendering the whole home view. The puzzle is
+     seeded by the date (SudokuEngine.generateDaily), so it is the same
+     puzzle for everyone that day and a fresh one the next day. */
+  function renderDailyCard() {
+    const dc = $('#homeDailyCard');
+    if (!dc) return;
+    const acc = Account.get();
+    const p = acc ? acc.progress : null;
+    const today = Core.todayISO();
+    const gen = SudokuEngine.generateDaily(today);
+    const isDone = !!(p && p.dailyDone && p.dailyDone[today]);
+    const dailyCount = p ? Object.keys(p.dailyDone || {}).length : 0;
+    dc.innerHTML =
+      '<span class="daily-ico">' + Icons.calendar(24) + '</span>' +
+      '<div class="daily-main"><h3>' + Core.esc(t('Puzzle of the day')) + '</h3>' +
+      '<p>' + Core.esc(Core.fmtDateShort(today)) + ' · ' + Core.esc(t(gen.difficulty.charAt(0).toUpperCase() + gen.difficulty.slice(1))) +
+      (isDone ? ' · ' + Core.esc(t('Done')) : '') + '</p>' +
+      '<p class="daily-sub">' + Core.esc(t('Daily puzzles solved')) + ': ' + dailyCount + '</p></div>' +
+      '<button class="btn small" type="button" data-action="daily">' + Core.esc(t('Play the daily puzzle')) + '</button>';
+  }
   function render() {
     const acc = Account.get();
     if (!acc) return;
@@ -3544,19 +3655,7 @@ const Home = (() => {
     renderThemePicker($('#homeThemeGrid'), Core.settings.boardTheme);
     const hb = $('#homeBadges');
     if (hb) hb.innerHTML = rankCardHtml(p, done, perfect) + plvlCardHtml(p);
-    const dc = $('#homeDailyCard');
-    if (dc) {
-      const today = Core.todayISO();
-      const dl = Core.dailyLevelFor(today);
-      const dd = SudokuEngine.difficultyOf(dl);
-      const isDone = !!(p.dailyDone && p.dailyDone[today]);
-      dc.innerHTML =
-        '<span class="daily-ico">' + Icons.calendar(24) + '</span>' +
-        '<div class="daily-main"><h3>' + Core.esc(t('Puzzle of the day')) + '</h3>' +
-        '<p>' + Core.esc(Core.fmtDateShort(today)) + ' · ' + Core.esc(t('Level')) + ' ' + dl + ' · ' + Core.esc(t(dd.charAt(0).toUpperCase() + dd.slice(1))) +
-        (isDone ? ' · ' + Core.esc(t('Done')) : '') + '</p></div>' +
-        '<button class="btn small" type="button" data-action="daily">' + Core.esc(t('Play the daily puzzle')) + '</button>';
-    }
+    renderDailyCard();
     const fc = $('#homeFactCard');
     if (fc) {
       fc.innerHTML = '<span class="fact-ico">' + Icons.bulb(19) + '</span><p><b>' + Core.esc(t('Did you know?')) + '</b> ' + Core.esc(t(Core.pickFact())) + '</p>';
@@ -3592,12 +3691,12 @@ const Home = (() => {
       const d = e.target.closest('[data-action]');
       if (!d) return;
       const a = d.getAttribute('data-action');
-      if (a === 'daily') { Board.open(Core.dailyLevelFor(Core.todayISO()), { daily: true }); }
+      if (a === 'daily') { Board.openDaily(); }
       if (a === 'tutorial') { location.hash = '#tutorial'; }
       if (a === 'history') { location.hash = '#history'; }
     });
   }
-  return { render, init };
+  return { render, renderDailyCard, init };
 })();
 
 /* ---------------- Levels ---------------- */
@@ -3711,8 +3810,8 @@ const Board = (() => {
     if (!genCache.has(level)) genCache.set(level, SudokuEngine.generate(level));
     return genCache.get(level);
   }
-  function freshGame(level) {
-    const gen = genFor(level);
+  function freshGame(level, genOverride) {
+    const gen = genOverride || genFor(level);
     return {
       level: level, difficulty: gen.difficulty,
       puzzle: gen.puzzle.slice(), solution: gen.solution.slice(),
@@ -3731,9 +3830,15 @@ const Board = (() => {
     const acc = Account.get();
     let startLives = acc ? (acc.progress.lives == null ? 3 : acc.progress.lives) : 3;
     if (startLives <= 0) startLives = 1;
-    const saved = acc && acc.progress.current && acc.progress.current.level === level ? acc.progress.current : null;
+    /* Daily games use a puzzle seeded by the date, not a level number,
+       and never resume a saved daily from another day. */
+    const isDailyOpen = !!opts.daily;
+    const today = Core.todayISO();
+    const dailyGen = isDailyOpen ? SudokuEngine.generateDaily(today) : null;
+    let saved = acc && acc.progress.current && acc.progress.current.level === level ? acc.progress.current : null;
+    if (saved && isDailyOpen && saved.dailyDate !== today) saved = null;
     if (saved) {
-      const gen = genFor(level);
+      const gen = dailyGen || genFor(level);
       G = {
         level: level, difficulty: gen.difficulty,
         puzzle: gen.puzzle.slice(), solution: gen.solution.slice(),
@@ -3753,13 +3858,13 @@ const Board = (() => {
       };
       if (G.lives <= 0) { G.lives = 1; G.livesStart = 1; }
     } else {
-      G = freshGame(level);
+      G = freshGame(level, dailyGen);
       G.lives = startLives;
       G.livesStart = startLives;
       G.isDaily = !!opts.daily;
-      G.dailyDate = opts.daily ? Core.todayISO() : '';
+      G.dailyDate = opts.daily ? today : '';
     }
-    $('#boardTitle').textContent = t('Level') + ' ' + level;
+    $('#boardTitle').textContent = isDailyOpen ? t('Puzzle of the day') : (t('Level') + ' ' + level);
     const diffEl = $('#boardDiffBadge');
     diffEl.textContent = t(G.difficulty.charAt(0).toUpperCase() + G.difficulty.slice(1));
     diffEl.className = 'badge diff-' + G.difficulty;
@@ -3768,11 +3873,27 @@ const Board = (() => {
     renderAll();
     positionToolbar();
     if (location.hash !== '#board') location.hash = '#board';
-    const seq = showLevelLoader(level, G.difficulty);
+    const seq = showLevelLoader(isDailyOpen ? t('Puzzle of the day') : (t('Level') + ' ' + level), G.difficulty);
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(() => { hideLevelLoader(seq); if (G && G.status === 'playing') startTimer(); }, reduced ? 150 : 850);
     setTimeout(() => hideLevelLoader(seq), 2000);
     persist();
+  }
+  /* Open today's daily puzzle: a date-seeded puzzle, not a level. */
+  function openDaily() {
+    open(0, { daily: true });
+  }
+  /* Midnight rollover while a daily game is open: yesterday's puzzle is
+     gone, so the game stops counting as a daily and a late win earns no
+     daily bonus and marks nothing done. The level itself keeps playing
+     as a normal game. */
+  function onDailyRollover() {
+    if (!G || !G.isDaily) return;
+    if (G.dailyDate === Core.todayISO()) return;
+    G.isDaily = false;
+    G.dailyDate = '';
+    persist();
+    Core.toast(Core.t('A new day has begun. Today has a new daily puzzle.'));
   }
   function isLocked(i) { return G.puzzle[i] !== 0 || G.lockedHint.indexOf(i) >= 0; }
   function peersOf(i) {
@@ -3796,7 +3917,7 @@ const Board = (() => {
   }
   function renderAll() {
     if (G) {
-      $('#boardTitle').textContent = t('Level') + ' ' + G.level;
+      $('#boardTitle').textContent = G.isDaily ? t('Puzzle of the day') : (t('Level') + ' ' + G.level);
       const diffEl = $('#boardDiffBadge');
       diffEl.textContent = t(G.difficulty.charAt(0).toUpperCase() + G.difficulty.slice(1));
       diffEl.className = 'badge diff-' + G.difficulty;
@@ -3956,7 +4077,7 @@ const Board = (() => {
     else acc.progress.current = {
       level: G.level, values: G.values.slice(), notes: G.notes.map(n => n.slice()),
       lockedHint: G.lockedHint.slice(), mistakes: G.mistakes, hintsLeft: G.hintsLeft, elapsedMs: G.elapsedMs,
-      lives: G.lives
+      lives: G.lives, dailyDate: G.isDaily ? G.dailyDate : ''
     };
     Account.save();
   }
@@ -4180,18 +4301,21 @@ const Board = (() => {
     const rankBefore = Core.rankFor(doneBefore, perfectBefore);
     const xpTotalBefore = p.xpTotal || 0;
     const plvlBefore = Core.playerLevelInfo(xpTotalBefore);
-    const prev = p.completed[G.level];
+    /* Daily games are not levels: they mark nothing completed and earn
+       no best time. Only a same-day daily counts for the daily bonus. */
+    const isLevelGame = !G.isDaily && G.level > 0;
+    const prev = isLevelGame ? p.completed[G.level] : null;
     const isNewBest = !prev || G.elapsedMs < prev.bestMs;
-    p.completed[G.level] = { bestMs: isNewBest ? G.elapsedMs : prev.bestMs, date: today };
+    if (isLevelGame) p.completed[G.level] = { bestMs: isNewBest ? G.elapsedMs : prev.bestMs, date: today };
     p.totalTimeMs = (p.totalTimeMs || 0) + G.elapsedMs;
-    if (G.mistakes === 0) {
+    if (G.mistakes === 0 && isLevelGame) {
       if (!p.perfectLevels) p.perfectLevels = {};
       p.perfectLevels[G.level] = today;
     }
-    const dailyFirst = G.isDaily && !(p.dailyDone && p.dailyDone[G.dailyDate]);
-    if (G.isDaily) {
+    const dailyFirst = G.isDaily && G.dailyDate === today && !(p.dailyDone && p.dailyDone[G.dailyDate]);
+    if (G.isDaily && G.dailyDate === today) {
       if (!p.dailyDone) p.dailyDone = {};
-      p.dailyDone[G.dailyDate] = G.level;
+      p.dailyDone[G.dailyDate] = 1;
     }
     const xp = Core.xpForWin(G.difficulty, G.mistakes, dailyFirst);
     p.xp = (p.xp || 0) + xp.total;
@@ -4221,7 +4345,7 @@ const Board = (() => {
     p.current = null;
     Account.save();
     $('#winTime').textContent = Core.fmtTime(G.elapsedMs);
-    $('#winBest').textContent = Core.fmtTime(p.completed[G.level].bestMs);
+    $('#winBest').textContent = Core.fmtTime(isLevelGame && p.completed[G.level] ? p.completed[G.level].bestMs : G.elapsedMs);
     $('#winMistakes').textContent = String(G.mistakes);
     const cong = $('#winCongrats');
     if (cong) {
@@ -4271,7 +4395,7 @@ const Board = (() => {
         if (el) el.classList.remove('hidden');
       }
     }
-    $('#winNextBtn').style.display = '';
+    $('#winNextBtn').style.display = G.isDaily ? 'none' : '';
     showOverlay('winOverlay');
     Core.confetti($('#winConfetti'));
     if (earnedBadges.length) Core.toast(t('Badge unlocked:') + ' ' + t(badgeNameKey(earnedBadges[0])));
@@ -4320,12 +4444,12 @@ const Board = (() => {
       if (el) el.classList.add('hidden');
     });
   }
-  function showLevelLoader(level, difficulty) {
+  function showLevelLoader(title, difficulty) {
     const el = $('#levelLoader');
     if (!el) return 0;
     const seq = ++loaderSeq;
-    const title = $('#levelLoaderTitle');
-    if (title) title.textContent = t('Level') + ' ' + level + ' · ' + t(difficulty.charAt(0).toUpperCase() + difficulty.slice(1));
+    const titleEl = $('#levelLoaderTitle');
+    if (titleEl) titleEl.textContent = title + ' · ' + t(difficulty.charAt(0).toUpperCase() + difficulty.slice(1));
     const bar = $('#levelLoaderBar');
     if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; }
     el.classList.remove('hidden');
@@ -4394,6 +4518,7 @@ const Board = (() => {
     $('#pauseRestartBtn').addEventListener('click', () => {
       const acc = Account.get();
       if (acc) { acc.progress.current = null; Account.save(); }
+      if (G.isDaily) { openDaily(); return; }
       open(G.level);
     });
     $('#pauseLevelsBtn').addEventListener('click', () => { location.hash = '#levels'; });
@@ -4404,10 +4529,11 @@ const Board = (() => {
     $('#winReplayBtn').addEventListener('click', () => {
       const acc = Account.get();
       if (acc) { acc.progress.current = null; Account.save(); }
+      if (G.isDaily) { openDaily(); return; }
       open(G.level);
     });
     $('#winLevelsBtn').addEventListener('click', () => { location.hash = '#levels'; });
-    $('#overRetryBtn').addEventListener('click', () => { open(G.level); });
+    $('#overRetryBtn').addEventListener('click', () => { if (G.isDaily) { openDaily(); return; } open(G.level); });
     $('#overLevelsBtn').addEventListener('click', () => { location.hash = '#levels'; });
     const skipBtn = $('#winToolsSkip');
     if (skipBtn) skipBtn.addEventListener('click', () => {
@@ -4465,7 +4591,7 @@ const Board = (() => {
       }
     });
   }
-  return { open, onShow, applyTheme, renderAll, init, hideOverlays, positionToolbar, usePower, stopGame, state: () => G };
+  return { open, openDaily, onDailyRollover, onShow, applyTheme, renderAll, init, hideOverlays, positionToolbar, usePower, stopGame, state: () => G };
 })();
 
 /* ---------------- Settings ---------------- */
@@ -4728,9 +4854,11 @@ const App = (() => {
       if (m) { m.classList.remove('hidden'); m.removeAttribute('aria-hidden'); }
       Core.hideBootLoader();
       Core.initLofi();
-      Core.startMaintenanceTimer();
+      Core.startMaintenanceStopwatch();
       return;
     }
+    Core.clearMaintenanceStart();
+    Core.startDailyRollover();
     Core.setBootProgress(55);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Core.setBootProgress(75)).catch(() => {});
     ['levelGrid', 'boardEl', 'numpad', 'accountBody', 'coffeeList', 'wnBody', 'homeDiffGrid', 'homeThemeGrid', 'settingsThemeGrid'].forEach(id => {
