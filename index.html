@@ -116,8 +116,9 @@ img, svg { display: block; }
   position: fixed; inset: 0; z-index: 300;
   background: var(--bg);
   display: flex; align-items: center; justify-content: center;
+  overflow-y: auto;
 }
-.maintenance-inner { max-width: 420px; padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.maintenance-inner { max-width: 420px; margin: auto; padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .maintenance-logo { width: 72px; height: 72px; object-fit: contain; }
 .maintenance-inner h1 { font-size: 24px; }
 .maintenance-inner p { color: var(--muted); }
@@ -128,6 +129,10 @@ img, svg { display: block; }
 .lofi-btn { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--lav); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .lofi-btn:active { transform: scale(0.94); }
 .lofi-track { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.dino-game { width: 100%; margin-top: 4px; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 8px; background: var(--surface); }
+.dino-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; text-align: left; }
+.dino-canvas { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--surface-2); touch-action: manipulation; cursor: pointer; }
+.dino-hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; text-align: center; min-height: 15px; }
 
 /* ---------- Header ---------- */
 .site-header {
@@ -1054,6 +1059,11 @@ html.dark .brand-sudoku-ico { color: var(--lav); }
       </div>
       <audio id="lofiAudio" preload="none"></audio>
     </div>
+    <div class="dino-game" id="dinoGame">
+      <p class="dino-title" data-i18n="Jump game">Jump game</p>
+      <canvas id="dinoCanvas" class="dino-canvas" width="320" height="96" aria-label="Jump game"></canvas>
+      <p class="dino-hint" id="dinoHint"></p>
+    </div>
   </div>
 </div>
 <script>
@@ -1744,10 +1754,10 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.2.2';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
   '1.0.0': [
     'NES:Sudoku is here: 100 levels from Easy to Expert, each with exactly one solution.',
@@ -1796,6 +1806,9 @@ const WHATS_NEW = {
     'Puzzle of the day is now its own puzzle, seeded by the date, so every day brings a fresh one and the same puzzle for everyone that day. It refreshes at midnight even if the app stays open, and the card shows how many daily puzzles you have solved.',
     'Patch Notes is now a winding path: each version is a milestone stop along a dashed trail, newest first with a Latest tag on the newest one.',
     'Maintenance screen now shows a stopwatch counting up, "Under maintenance for 00:00:00", instead of a made-up 10-minute countdown.'
+  ],
+  '1.2.2': [
+    'A jump game now lives on the maintenance screen: tap, click or press Space to jump over obstacles while you wait.'
   ]
 };
 /* Patch Notes dates, one per version. Add a date here when a new version ships. */
@@ -1805,7 +1818,8 @@ const VERSION_DATES = {
   '1.1.1': 'Dec 10, 2026',
   '1.1.2': 'Dec 10, 2026',
   '1.2.0': 'Dec 10, 2026',
-  '1.2.1': '10 Dec 2026'
+  '1.2.1': '10 Dec 2026',
+  '1.2.2': '10 Dec 2026'
 };
 
 /* ---------------- Small helpers ---------------- */
@@ -2067,6 +2081,7 @@ const I18N_EN = {
   "We're updating NES:Sudoku. We'll be back soon.": "We're updating NES:Sudoku. We'll be back soon.",
   'Under maintenance for': 'Under maintenance for',
   'Lofi while you wait': 'Lofi while you wait', 'Music unavailable right now': 'Music unavailable right now',
+  'Jump game': 'Jump game', 'Tap to play': 'Tap to play', 'Game over': 'Game over', 'Tap to play again': 'Tap to play again',
   'Your time': 'Your time', 'Best time': 'Best time', 'Mistakes': 'Mistakes',
   'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset', 'Mint': 'Mint', 'Peach': 'Peach', 'Sky': 'Sky', 'Rose': 'Rose', 'Free': 'Free', 'Latest': 'Latest',
   'Levels 1-25 of every 100': 'Levels 1-25 of every 100', 'Levels 26-50 of every 100': 'Levels 26-50 of every 100', 'Levels 51-75 of every 100': 'Levels 51-75 of every 100', 'Levels 76-100 of every 100': 'Levels 76-100 of every 100',
@@ -2345,6 +2360,7 @@ const I18N_MY = {
   "We're updating NES:Sudoku. We'll be back soon.": 'NES:Sudoku ကို အပ်ဒိတ်လုပ်နေပါသည်။ မကြာမီ ပြန်လာပါမည်။',
   'Under maintenance for': 'ပြုပြင်ထိန်းသိမ်းနေသည်မှာ',
   'Lofi while you wait': 'စောင့်နေတုန်း Lofi နားထောင်ပါ', 'Music unavailable right now': 'ဂီတကို အခုဖွင့်လို့မရသေးပါ',
+  'Jump game': 'ခုန်ဂိမ်း', 'Tap to play': 'ကစားရန် နှိပ်ပါ', 'Game over': 'ဂိမ်းပြီးပါပြီ', 'Tap to play again': 'ထပ်ကစားရန် နှိပ်ပါ',
   'Your time': 'သင့်အချိန်', 'Best time': 'အကောင်းဆုံး အချိန်', 'Mistakes': 'အမှားများ',
   'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset', 'Mint': 'Mint', 'Peach': 'Peach', 'Sky': 'Sky', 'Rose': 'Rose', 'Free': 'အခမဲ့', 'Latest': 'အသစ်ဆုံး',
   'Levels 1-25 of every 100': 'အဆင့် ၁၀၀ တိုင်းတွင် ၁-၂၅', 'Levels 26-50 of every 100': 'အဆင့် ၁၀၀ တိုင်းတွင် ၂၆-၅၀', 'Levels 51-75 of every 100': 'အဆင့် ၁၀၀ တိုင်းတွင် ၅၁-၇၅', 'Levels 76-100 of every 100': 'အဆင့် ၁၀၀ တိုင်းတွင် ၇၆-၁၀၀',
@@ -2575,6 +2591,7 @@ function applyLang(lang, forMaintenanceOnly) {
       el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
     });
   }
+  if (typeof MaintGame !== 'undefined') MaintGame.refreshHint();
   saveSettingsNow();
 }
 function applyTheme() {
@@ -2804,13 +2821,17 @@ function initLofi() {
   lofiPlay();
 }
 
+function initMaintGame() {
+  MaintGame.init({ t, bestKey: 'nes_sudoku_dino_best', colorVar: '--lav', colorFallback: '#8b7bc7', mutedFallback: '#6d6584' });
+}
+
 return {
   $, $$, esc, uid, fmtTime, fmtDuration, fmtDateShort, todayISO,
   settings, saveSettingsNow, t, applyLang, applyTheme, toast, route, currentRoute: () => currentRoute,
   setBootProgress, hideBootLoader, finishBoot,
   showTermsGate, hideTermsGate, updateTermsGate, setTermsReading,
   openWhatsNew, closeWhatsNew, maybeShowWhatsNew, renderVersion,
-  startMaintenanceStopwatch, clearMaintenanceStart, maintenanceStartMs, fmtStopwatch, initLofi, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
+  startMaintenanceStopwatch, clearMaintenanceStart, maintenanceStartMs, fmtStopwatch, initLofi, initMaintGame, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
   yesterdayISO, bumpStreak, RANKS, rankFor, rankProgress, XP_BASE, xpForWin, playerLevelInfo,
   checkDailyRollover, startDailyRollover, THEME_COSTS, BADGES, checkBadges, FACTS, pickFact, confetti,
   ROUTES
@@ -4840,6 +4861,200 @@ const Tutorial = (() => {
 })();
 
 
+
+/* ---------------- Maintenance jump game ----------------
+   Chrome-dino style endless runner, maintenance screen only. A small
+   runner jumps over obstacles: tap, click or Space to jump. The score
+   counts up, the speed rises with the score, a hit ends the run, tap
+   to play again. Best score is saved on this device. When
+   prefers-reduced-motion is on, nothing auto-moves: each tap steps
+   the world forward once instead. Drawing is skipped when the canvas
+   has no 2d context (headless test envs), but the game state still
+   runs, so it stays testable. */
+const MaintGame = (() => {
+  const W = 320, H = 96, GROUND_Y = 78;
+  const RUN_X = 28, RUN_W = 18, RUN_H = 20;
+  const GRAV = 0.6, JUMP_V = 7, BASE_SPEED = 2.4;
+  const REDUCED_STEP = 30;
+  let canvas = null, ctx = null, hint = null, tFn = null, bg = '#ffffff';
+  let bestKey = '', color = '#888888', muted = '#888888';
+  let status = 'idle'; // idle | running | over
+  let runnerY = 0, runnerVy = 0, reduced = false;
+  let obstacles = [], spawnIn = 110, dist = 0, score = 0, best = 0;
+  let rafId = 0, timerId = 0, lastTs = 0, frame = 0, bound = false;
+
+  function readColor(varName, fallback) {
+    try {
+      const v = window.getComputedStyle(canvas).getPropertyValue(varName);
+      if (v && v.trim()) return v.trim();
+    } catch (e) {}
+    return fallback;
+  }
+  function loadBest() {
+    try { best = Number(localStorage.getItem(bestKey) || 0) || 0; } catch (e) { best = 0; }
+  }
+  function saveBest() {
+    try { localStorage.setItem(bestKey, String(best)); } catch (e) {}
+  }
+  function setHint() {
+    if (!hint || !tFn) return;
+    hint.textContent = status === 'over' ? tFn('Tap to play again') : tFn('Tap to play');
+  }
+  function refreshHint() { setHint(); }
+  function speed() { return BASE_SPEED + Math.min(2.6, score / 400); }
+  function spawnObstacle() {
+    const h = 15 + Math.floor(Math.random() * 9);
+    const w = 9 + Math.floor(Math.random() * 7);
+    obstacles.push({ x: W + 12, w, h });
+    if (Math.random() < 0.3) obstacles.push({ x: W + 12 + w + 14, w: 9, h: 15 });
+    spawnIn = 150 + Math.random() * 170;
+  }
+  function advanceWorld(dx) {
+    dist += dx;
+    score = Math.floor(dist / 10);
+    for (let i = 0; i < obstacles.length; i++) obstacles[i].x -= dx;
+    while (obstacles.length && obstacles[0].x + obstacles[0].w < -20) obstacles.shift();
+    spawnIn -= dx;
+    if (spawnIn <= 0) spawnObstacle();
+  }
+  function physics(f) {
+    if (runnerY > 0 || runnerVy > 0) {
+      runnerVy -= GRAV * f;
+      runnerY += runnerVy * f;
+      if (runnerY <= 0) { runnerY = 0; runnerVy = 0; }
+    }
+  }
+  function hit() {
+    const rx0 = RUN_X + 2, rx1 = RUN_X + RUN_W - 2;
+    const ry0 = GROUND_Y - RUN_H - runnerY, ry1 = GROUND_Y - runnerY;
+    for (let i = 0; i < obstacles.length; i++) {
+      const o = obstacles[i];
+      if (o.x < rx1 && o.x + o.w > rx0 && GROUND_Y - o.h < ry1 && GROUND_Y > ry0) return true;
+    }
+    return false;
+  }
+  function gameOver() {
+    status = 'over';
+    stopLoop();
+    if (score > best) { best = score; saveBest(); }
+    setHint();
+    draw();
+  }
+  function step(dtMs) {
+    if (status !== 'running') return;
+    const f = Math.max(0.25, Math.min(4, dtMs / 16.7));
+    frame++;
+    physics(f);
+    advanceWorld(speed() * f);
+    if (hit()) gameOver();
+    draw();
+  }
+  function draw() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = muted;
+    ctx.fillRect(0, GROUND_Y, W, 2);
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(score).padStart(4, '0'), W - 6, 14);
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillText('HI ' + String(best).padStart(4, '0'), W - 6, 28);
+    ctx.fillStyle = color;
+    for (let i = 0; i < obstacles.length; i++) {
+      const o = obstacles[i], top = GROUND_Y - o.h;
+      ctx.fillRect(o.x, top, o.w, o.h);
+      ctx.fillRect(o.x - 3, top + Math.floor(o.h / 2), 3, 4);
+      ctx.fillRect(o.x + o.w, top + Math.floor(o.h / 3), 3, 4);
+    }
+    const rx = RUN_X, ry = GROUND_Y - RUN_H - runnerY;
+    const leg = (frame % 20 < 10) ? 2 : -2;
+    ctx.fillStyle = color;
+    ctx.fillRect(rx, ry + 8, RUN_W, 12);
+    ctx.fillRect(rx + 11, ry, 9, 9);
+    ctx.fillRect(rx + 19, ry + 3, 4, 4);
+    ctx.fillRect(rx - 7, ry + 10, 8, 4);
+    ctx.fillRect(rx + 3, ry + RUN_H - 5 + leg, 4, 5);
+    ctx.fillRect(rx + 11, ry + RUN_H - 5 - leg, 4, 5);
+    ctx.fillStyle = bg;
+    ctx.fillRect(rx + 15, ry + 3, 2, 2);
+  }
+  function loop(ts) {
+    if (status !== 'running' || reduced) return;
+    const dt = lastTs ? Math.min(50, ts - lastTs) : 16.7;
+    lastTs = ts;
+    step(dt);
+    if (status === 'running') rafId = requestAnimationFrame(loop);
+  }
+  function startLoop() {
+    if (reduced) return;
+    if (typeof requestAnimationFrame === 'function') {
+      lastTs = 0;
+      rafId = requestAnimationFrame(loop);
+    } else {
+      timerId = setInterval(() => step(16.7), 16);
+    }
+  }
+  function stopLoop() {
+    if (rafId) {
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (timerId) { clearInterval(timerId); timerId = 0; }
+  }
+  function start() {
+    stopLoop();
+    status = 'running';
+    runnerY = 0; runnerVy = 0;
+    obstacles = []; spawnIn = 110; dist = 0; score = 0; frame = 0;
+    setHint();
+    draw();
+    startLoop();
+  }
+  function tap() {
+    if (status === 'idle' || status === 'over') { start(); return; }
+    if (runnerY === 0) runnerVy = JUMP_V;
+    if (reduced) {
+      frame++;
+      physics(2);
+      advanceWorld(REDUCED_STEP);
+      if (hit()) gameOver();
+      draw();
+    }
+  }
+  function init(opts) {
+    canvas = document.getElementById('dinoCanvas');
+    hint = document.getElementById('dinoHint');
+    if (!canvas) return false;
+    tFn = (opts && opts.t) || (s => s);
+    bestKey = (opts && opts.bestKey) || '';
+    color = readColor((opts && opts.colorVar) || '--ink', (opts && opts.colorFallback) || '#888888');
+    muted = readColor('--muted', (opts && opts.mutedFallback) || '#888888');
+    try { bg = window.getComputedStyle(canvas).backgroundColor || '#ffffff'; } catch (e) { bg = '#ffffff'; }
+    reduced = opts && opts.reduced != null ? !!opts.reduced
+      : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    try { ctx = canvas.getContext ? canvas.getContext('2d') : null; } catch (e) { ctx = null; }
+    loadBest();
+    status = 'idle';
+    setHint();
+    draw();
+    if (!bound) {
+      bound = true;
+      canvas.addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
+      window.addEventListener('keydown', e => {
+        if (e.code !== 'Space' && e.code !== 'ArrowUp') return;
+        if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        e.preventDefault();
+        tap();
+      });
+    }
+    return true;
+  }
+  function state() {
+    return { status, score, best, speed: speed(), runnerY, grounded: runnerY === 0, obstacles, reduced, dist: Math.floor(dist) };
+  }
+  return { init, start, tap, jump: tap, step, stopLoop, startLoop, state, refreshHint };
+})();
+
 /* ---------------- App: startup wiring ----------------
    Uses the Core. prefix for Core functions (the Finance pattern).
    Never call bare Core function names in App without destructuring them. */
@@ -4854,6 +5069,7 @@ const App = (() => {
       if (m) { m.classList.remove('hidden'); m.removeAttribute('aria-hidden'); }
       Core.hideBootLoader();
       Core.initLofi();
+      Core.initMaintGame();
       Core.startMaintenanceStopwatch();
       return;
     }
