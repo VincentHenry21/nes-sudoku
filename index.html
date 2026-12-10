@@ -8,7 +8,7 @@
 /* Apply the saved theme and language before first paint so there is no flash. */
 try { var __nsst = JSON.parse(localStorage.getItem('nes_sudoku_settings') || '{}'); if (__nsst.theme === 'dark') document.documentElement.classList.add('dark'); if (__nsst.lang === 'my') document.documentElement.lang = 'my'; } catch (e) {}
 </script>
-<meta name="description" content="NES:Sudoku: 100 levels of Sudoku with one solution each. Easy to Expert, board themes, notes, hints, and your progress saved on this device.">
+<meta name="description" content="NES:Sudoku: endless levels of Sudoku with one solution each. Easy to Expert, board themes, notes, hints, and your progress saved on this device.">
 <link rel="icon" type="image/png" href="logo-lavender-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1055,7 +1055,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
       <svg class="brand-sudoku-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="2"/><path d="M8.8 2.5v19M15.2 2.5v19M2.5 8.8h19M2.5 15.2h19"/><text x="5.7" y="7.6" font-size="5" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">5</text><text x="18.3" y="20.2" font-size="5" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">3</text></svg>
       <span>
         <span class="brand-name">NES:Sudoku</span><br>
-        <span class="brand-tag" data-i18n="100 levels, one solution each.">100 levels, one solution each.</span>
+        <span class="brand-tag" data-i18n="Endless levels, one solution each.">Endless levels, one solution each.</span>
       </span>
     </a>
     <div class="header-spacer"></div>
@@ -1091,7 +1091,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
         <p class="hero-label" data-i18n="Your next puzzle">Your next puzzle</p>
         <p class="hero-amount" id="heroLevel">Level 1 · Easy</p>
         <p class="hero-sub">
-          <span><span data-i18n="Completed">Completed</span>: <b class="num" id="heroCompleted">0 / 100</b></span>
+          <span><span data-i18n="Completed">Completed</span>: <b class="num" id="heroCompleted">0</b></span>
           <span><span data-i18n="Lives">Lives</span>: <b class="num" id="heroLives">3 / 3</b></span>
           <span><span id="heroStreakFlame"></span><span data-i18n="Current streak">Current streak</span>: <b class="num" id="heroStreak">0 days</b></span>
         </p>
@@ -1100,7 +1100,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     <div class="kpi-grid">
       <div class="card kpi">
         <p class="kpi-label" data-i18n="Levels completed">Levels completed</p>
-        <p class="kpi-value lav num" id="kpiCompleted">0 / 100</p>
+        <p class="kpi-value lav num" id="kpiCompleted">0</p>
         <p class="kpi-sub" id="kpiCompletedSub"></p>
       </div>
       <div class="card kpi">
@@ -1118,7 +1118,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
     <div class="section">
       <div class="toolbar-row">
         <button class="btn" type="button" id="continueBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span id="continueLabel">Play Level 1</span></button>
-        <a class="btn ghost" href="#levels" data-i18n="All 100 levels">All 100 levels</a>
+        <a class="btn ghost" href="#levels" data-i18n="All levels">All levels</a>
       </div>
     </div>
     <div class="section">
@@ -1167,7 +1167,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
   <!-- ================= LEVELS ================= -->
   <section class="view" id="view-levels">
     <div class="view-head">
-      <h1 data-i18n="All 100 levels">All 100 levels</h1>
+      <h1 data-i18n="All levels">All levels</h1>
       <p data-i18n="Finish a level to unlock the next one. Every puzzle has exactly one solution.">Finish a level to unlock the next one. Every puzzle has exactly one solution.</p>
     </div>
     <div class="toolbar-row" style="margin-bottom: 16px;">
@@ -1181,6 +1181,15 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
       <span class="spacer"></span>
       <span class="badge red" id="levelLives"></span>
       <span class="badge lav" id="levelSummary"></span>
+    </div>
+    <div class="toolbar-row level-pager" style="margin-bottom: 16px;">
+      <button class="btn ghost small" type="button" id="levelPrevBtn" data-i18n="Previous">Previous</button>
+      <span class="badge lav" id="levelPageLabel"></span>
+      <button class="btn ghost small" type="button" id="levelNextBtn" data-i18n="Next">Next</button>
+      <span class="spacer"></span>
+      <button class="btn ghost small" type="button" id="levelGotoNextBtn" data-i18n="Next level">Next level</button>
+      <input class="input" id="levelJumpInput" type="number" min="1" inputmode="numeric" style="width: 96px;" data-i18n-ph="Level number" aria-label="Jump to level">
+      <button class="btn small" type="button" id="levelJumpBtn" data-i18n="Go">Go</button>
     </div>
     <div class="level-grid" id="levelGrid"></div>
   </section>
@@ -1269,6 +1278,22 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
         <div class="toolbar-row">
           <a class="btn small" href="https://nes-tools-app.vercel.app" target="_blank" rel="noopener" data-i18n="Try NES Tools">Try NES Tools</a>
           <button class="btn ghost small" type="button" id="winToolsSkip" data-i18n="Skip">Skip</button>
+        </div>
+      </div>
+      <div class="tools-prompt hidden" id="winFinancePrompt">
+        <h4 data-i18n="Try NES Finance">Try NES Finance</h4>
+        <p data-i18n="Track spending in MMK with a bank-card balance, savings goals and vouchers.">Track spending in MMK with a bank-card balance, savings goals and vouchers.</p>
+        <div class="toolbar-row">
+          <a class="btn small" href="https://nes-finance.vercel.app" target="_blank" rel="noopener" data-i18n="Try NES Finance">Try NES Finance</a>
+          <button class="btn ghost small" type="button" id="winFinanceSkip" data-i18n="Skip">Skip</button>
+        </div>
+      </div>
+      <div class="tools-prompt hidden" id="winFocusPrompt">
+        <h4 data-i18n="Try NES:Focus">Try NES:Focus</h4>
+        <p data-i18n="Focus and mindfulness: Pomodoro timers, meditation, breathing and calm songs.">Focus and mindfulness: Pomodoro timers, meditation, breathing and calm songs.</p>
+        <div class="toolbar-row">
+          <a class="btn small" href="https://nes-focus.vercel.app" target="_blank" rel="noopener" data-i18n="Try NES:Focus">Try NES:Focus</a>
+          <button class="btn ghost small" type="button" id="winFocusSkip" data-i18n="Skip">Skip</button>
         </div>
       </div>
       <div class="toolbar-row" style="justify-content: center;">
@@ -1398,7 +1423,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
       <h2>1. Acceptance of these terms</h2>
       <p>By using NES:Sudoku, you agree to these Terms and Conditions. If you do not agree, do not use the app. These terms apply to the NES:Sudoku web app and to every feature inside it.</p>
       <h2>2. What NES:Sudoku is</h2>
-      <p>NES:Sudoku is a Sudoku game with 100 levels, from Easy to Expert. Every puzzle is generated on your device and has exactly one solution. You can create a device-local account to keep your progress, or play as a guest. The app runs fully in your web browser. There is no server that stores your data.</p>
+      <p>NES:Sudoku is a Sudoku game with endless levels, from Easy to Expert. Every puzzle is generated on your device and has exactly one solution. You can create a device-local account to keep your progress, or play as a guest. The app runs fully in your web browser. There is no server that stores your data.</p>
       <h2>3. Your account</h2>
       <p>Your account lives only on this device. Your name, phone or email, and a scrambled form of your password are stored in your browser. The password itself is never stored. If you clear your browser data or switch devices, your account and progress are gone. Your account is a convenience for this device, not bank-grade security, so do not reuse a password you use elsewhere.</p>
       <h2>4. Your responsibilities</h2>
@@ -1678,7 +1703,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 <script>
 'use strict';
 /* ================================================================
-   NES:Sudoku v1.1.0 - single-file Sudoku, 100 levels.
+   NES:Sudoku v1.2.0 - single-file Sudoku, endless levels.
    Table of contents (deep modules, one rule lives in one place):
    - Core: constants, helpers, settings, language, theme, toast,
      router, boot screen, Terms gate, What's New, maintenance timer
@@ -1693,7 +1718,7 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
      hash). Each account keeps its own progress. A guest record holds
      progress when nobody is signed in.
    - Home: stats, difficulty picker, theme picker, continue button.
-   - Levels: 100 level buttons, locked, unlocked, completed.
+   - Levels: paged level select, 25 per page, locked, unlocked, completed.
    - Board: 9x9 play, notes, undo, hints, check, mistakes, timer,
      win and game over, pause. Saves on device and resumes.
    - Settings: board theme, account, clear all data.
@@ -1704,10 +1729,10 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.1.2';
+const APP_VERSION = '1.2.0';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
   '1.0.0': [
     'NES:Sudoku is here: 100 levels from Easy to Expert, each with exactly one solution.',
@@ -1745,6 +1770,12 @@ const WHATS_NEW = {
     'Patch Notes got a fresh timeline look: versions in order with a Latest tag on the newest one.',
     'Four new board themes, free for everyone: Mint, Peach, Sky and Rose.',
     'Support is now one page: Contact us and Buy a coffee together, instead of repeating in the footer.'
+  ],
+  '1.2.0': [
+    'Endless levels: the 100-level cap is gone, every level has exactly one solution, and difficulty repeats Easy to Expert every 100 levels.',
+    'Level select now pages through levels 25 at a time, with a jump-to-level box and a button to go to your next level.',
+    'The win screen now rotates Try NES Tools, Try NES Finance and Try NES:Focus every 5 completed levels.',
+    'Completed counts no longer stop at 100, and Grandmaster stays the top rank.'
   ]
 };
 /* Patch Notes dates, one per version. Add a date here when a new version ships. */
@@ -1752,7 +1783,8 @@ const VERSION_DATES = {
   '1.0.0': 'Dec 9, 2026',
   '1.1.0': 'Dec 10, 2026',
   '1.1.1': 'Dec 10, 2026',
-  '1.1.2': 'Dec 10, 2026'
+  '1.1.2': 'Dec 10, 2026',
+  '1.2.0': 'Dec 10, 2026'
 };
 
 /* ---------------- Small helpers ---------------- */
@@ -1807,7 +1839,7 @@ function bumpStreak(p, today) {
   if (p.streak.count > (p.bestStreak || 0)) p.bestStreak = p.streak.count;
   return p.streak.count;
 }
-/* Ranks: by levels completed. Grandmaster needs all 100 plus 25 perfect games. */
+/* Ranks: by levels completed. Grandmaster needs 100 completed plus 25 perfect games, and stays the top rank as play goes on without end. */
 const RANKS = [
   { key: 'beginner', min: 0, color: '#64748b', icon: 'sprout' },
   { key: 'novice', min: 10, color: '#2563eb', icon: 'compass' },
@@ -1937,13 +1969,13 @@ function saveSettingsNow() {
 
 /* ---------------- Language ---------------- */
 const I18N_EN = {
-  '100 levels, one solution each.': '100 levels, one solution each.',
+  'Endless levels, one solution each.': 'Endless levels, one solution each.',
   'Your next puzzle': 'Your next puzzle',
   'Completed': 'Completed',
   'Current streak': 'Current streak',
   'Levels completed': 'Levels completed',
   'Time played': 'Time played',
-  'All 100 levels': 'All 100 levels',
+  'All levels': 'All levels',
   'Choose difficulty': 'Choose difficulty',
   'Board theme': 'Board theme',
   'More in Settings': 'More in Settings',
@@ -2003,7 +2035,7 @@ const I18N_EN = {
   'Lofi while you wait': 'Lofi while you wait', 'Music unavailable right now': 'Music unavailable right now',
   'Your time': 'Your time', 'Best time': 'Best time', 'Mistakes': 'Mistakes',
   'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset', 'Mint': 'Mint', 'Peach': 'Peach', 'Sky': 'Sky', 'Rose': 'Rose', 'Free': 'Free', 'Latest': 'Latest',
-  'Levels 1-25': 'Levels 1-25', 'Levels 26-50': 'Levels 26-50', 'Levels 51-75': 'Levels 51-75', 'Levels 76-100': 'Levels 76-100',
+  'Levels 1-25 of every 100': 'Levels 1-25 of every 100', 'Levels 26-50 of every 100': 'Levels 26-50 of every 100', 'Levels 51-75 of every 100': 'Levels 51-75 of every 100', 'Levels 76-100 of every 100': 'Levels 76-100 of every 100',
   'Level': 'Level', 'Next level': 'Next level', 'Replay': 'Replay', 'Retry level': 'Retry level',
   'Resume': 'Resume', 'Restart level': 'Restart level',
   'Level complete': 'Level complete', 'Well played.': 'Well played.',
@@ -2097,6 +2129,10 @@ const I18N_EN = {
   'Streak': 'Streak',
   'Try NES Tools': 'Try NES Tools',
   'Free tools: Downloader, Media Player, Fonts, PDF Viewer and Notes.': 'Free tools: Downloader, Media Player, Fonts, PDF Viewer and Notes.',
+  'Try NES Finance': 'Try NES Finance',
+  'Track spending in MMK with a bank-card balance, savings goals and vouchers.': 'Track spending in MMK with a bank-card balance, savings goals and vouchers.',
+  'Try NES:Focus': 'Try NES:Focus',
+  'Focus and mindfulness: Pomodoro timers, meditation, breathing and calm songs.': 'Focus and mindfulness: Pomodoro timers, meditation, breathing and calm songs.',
   'Skip': 'Skip',
   'You have been playing for over an hour. Time to touch some grass, stretch your legs and get some fresh air!': 'You have been playing for over an hour. Time to touch some grass, stretch your legs and get some fresh air!',
   'Take a break': 'Take a break',
@@ -2140,7 +2176,7 @@ const I18N_EN = {
   '50 Levels': '50 Levels',
   'Complete 50 levels': 'Complete 50 levels',
   '100 Levels': '100 Levels',
-  'Complete all 100 levels': 'Complete all 100 levels',
+  'Complete 100 levels': 'Complete 100 levels',
   'Perfect Game': 'Perfect Game',
   'Finish a level with 0 mistakes': 'Finish a level with 0 mistakes',
   '7-Day Streak': '7-Day Streak',
@@ -2168,6 +2204,10 @@ const I18N_EN = {
   'Lives keep you in the game.': 'Lives keep you in the game.',
   'You have 3 lives. A wrong entry costs 1 life. Finish a level to earn 1 back.': 'You have 3 lives. A wrong entry costs 1 life. Finish a level to earn 1 back.',
   'Next': 'Next',
+  'Previous': 'Previous',
+  'Go': 'Go',
+  'Level number': 'Level number',
+  'Enter a level number.': 'Enter a level number.',
   'You are ready. Good luck!': 'You are ready. Good luck!',
   'That number is not right here. Try again.': 'That number is not right here. Try again.',
   'Step': 'Step',
@@ -2205,13 +2245,13 @@ const I18N_EN = {
 };
 
 const I18N_MY = {
-  '100 levels, one solution each.': 'အဆင့် ၁၀၀၊ အဖြေတစ်ခုစီ။',
+  'Endless levels, one solution each.': 'အဆုံးမရှိ အဆင့်များ၊ အဖြေတစ်ခုစီ။',
   'Your next puzzle': 'သင့်နောက်ပုစ္ဆာ',
   'Completed': 'ပြီးပြီ',
   'Current streak': 'ဆက်တိုက် ကစားနေတာ',
   'Levels completed': 'ပြီးတဲ့ အဆင့်တွေ',
   'Time played': 'ကစားချိန်',
-  'All 100 levels': 'အဆင့် ၁၀၀ လုံး',
+  'All levels': 'အဆင့်အားလုံး',
   'Choose difficulty': 'ခက်ခဲမှု ရွေးပါ',
   'Board theme': 'ဘုတ် ပုံစံ',
   'More in Settings': 'ဆက်တင်မှာ ပိုကြည့်ပါ',
@@ -2271,7 +2311,7 @@ const I18N_MY = {
   'Lofi while you wait': 'စောင့်နေတုန်း Lofi နားထောင်ပါ', 'Music unavailable right now': 'ဂီတကို အခုဖွင့်လို့မရသေးပါ',
   'Your time': 'သင့်အချိန်', 'Best time': 'အကောင်းဆုံး အချိန်', 'Mistakes': 'အမှားများ',
   'Classic': 'Classic', 'Dark': 'Dark', 'Forest': 'Forest', 'Ocean': 'Ocean', 'Sunset': 'Sunset', 'Mint': 'Mint', 'Peach': 'Peach', 'Sky': 'Sky', 'Rose': 'Rose', 'Free': 'အခမဲ့', 'Latest': 'အသစ်ဆုံး',
-  'Levels 1-25': 'အဆင့် ၁-၂၅', 'Levels 26-50': 'အဆင့် ၂၆-၅၀', 'Levels 51-75': 'အဆင့် ၅၁-၇၅', 'Levels 76-100': 'အဆင့် ၇၆-၁၀၀',
+  'Levels 1-25 of every 100': 'အဆင့် ၁၀၀ တိုင်းတွင် ၁-၂၅', 'Levels 26-50 of every 100': 'အဆင့် ၁၀၀ တိုင်းတွင် ၂၆-၅၀', 'Levels 51-75 of every 100': 'အဆင့် ၁၀၀ တိုင်းတွင် ၅၁-၇၅', 'Levels 76-100 of every 100': 'အဆင့် ၁၀၀ တိုင်းတွင် ၇၆-၁၀၀',
   'Level': 'အဆင့်', 'Next level': 'နောက်အဆင့်', 'Replay': 'ပြန်ကစားမယ်', 'Retry level': 'အဆင့် ပြန်ကြိုးစားမယ်',
   'Resume': 'ဆက်ကစားမယ်', 'Restart level': 'အဆင့် အစက ပြန်စမယ်',
   'Level complete': 'အဆင့် ပြီးပါပြီ', 'Well played.': 'တော်လိုက်တာ။',
@@ -2365,6 +2405,10 @@ const I18N_MY = {
   'Streak': 'ဆက်တိုက်',
   'Try NES Tools': 'NES Tools ကို စမ်းကြည့်ပါ',
   'Free tools: Downloader, Media Player, Fonts, PDF Viewer and Notes.': 'အခမဲ့ ကိရိယာများ: Downloader, Media Player, Fonts, PDF Viewer နဲ့ Notes။',
+  'Try NES Finance': 'NES Finance ကို စမ်းကြည့်ပါ',
+  'Track spending in MMK with a bank-card balance, savings goals and vouchers.': 'ကျပ်ငွေဖြင့် အသုံးစရိတ် မှတ်ပါ၊ ဘဏ်ကတ်ပုံစံ လက်ကျန်ငွေ၊ စုငွေ ပန်းတိုင်များနှင့် ဘောင်ချာများ။',
+  'Try NES:Focus': 'NES:Focus ကို စမ်းကြည့်ပါ',
+  'Focus and mindfulness: Pomodoro timers, meditation, breathing and calm songs.': 'အာရုံစိုက်မှုနှင့် စိတ်ငြိမ်းချမ်းမှု- Pomodoro အချိန်တိုင်းစက်၊ တရားထိုင်ခြင်း၊ အသက်ရှူလေ့ကျင့်ခန်းနှင့် ငြိမ်းချမ်းသော သီချင်းများ။',
   'Skip': 'ကျော်မယ်',
   'You have been playing for over an hour. Time to touch some grass, stretch your legs and get some fresh air!': 'တစ်နာရီကျော် ကစားနေပါပြီ။ မြက်ခင်းပေါ် ခဏထွက်၊ ခြေထောက် ဆန့်ပြီး လေကောင်းလေသန့် ရှူလိုက်ပါ!',
   'Take a break': 'နားမယ်',
@@ -2408,7 +2452,7 @@ const I18N_MY = {
   '50 Levels': 'အဆင့် ၅၀',
   'Complete 50 levels': 'အဆင့် ၅၀ ပြီးအောင် ကစားပါ',
   '100 Levels': 'အဆင့် ၁၀၀',
-  'Complete all 100 levels': 'အဆင့် ၁၀၀ လုံး ပြီးအောင် ကစားပါ',
+  'Complete 100 levels': 'အဆင့် ၁၀၀ ပြီးအောင် ကစားပါ',
   'Perfect Game': 'အမှားကင်း ပွဲ',
   'Finish a level with 0 mistakes': 'အမှား ၀ နဲ့ အဆင့် ပြီးအောင် ကစားပါ',
   '7-Day Streak': '၇ ရက် ဆက်တိုက်',
@@ -2436,6 +2480,10 @@ const I18N_MY = {
   'Lives keep you in the game.': 'အသက်တွေက ဂိမ်းထဲမှာ ဆက်ထားပေးပါတယ်။',
   'You have 3 lives. A wrong entry costs 1 life. Finish a level to earn 1 back.': 'အသက် ၃ ခု ရှိပါတယ်။ အမှား တစ်ခုက အသက် ၁ ခု ကုန်ပါတယ်။ အဆင့် ပြီးရင် ၁ ခု ပြန်ရပါတယ်။',
   'Next': 'နောက်တစ်ခု',
+  'Previous': 'အရင်တစ်ခု',
+  'Go': 'သွားမယ်',
+  'Level number': 'အဆင့်နံပါတ်',
+  'Enter a level number.': 'အဆင့်နံပါတ် ထည့်ပါ။',
   'You are ready. Good luck!': 'အဆင်သင့်ဖြစ်ပြီ။ ကံကောင်းပါစေ!',
   'That number is not right here. Try again.': 'ဒီနေရာမှာ ဒီဂဏန်း မမှန်ပါဘူး။ ထပ်ကြိုးစားပါ။',
   'Step': 'အဆင့်',
@@ -2932,7 +2980,11 @@ const Store = (() => {
    Seeded generator: the same level always gives the same puzzle.
    Every puzzle is verified to have exactly one solution with a
    solution counter (cap 2). Givens per difficulty: Easy 40, Medium 34,
-   Hard 30, Expert 26. */
+   Hard 30, Expert 26, one fewer per 100-level cycle already played,
+   down to a floor (Easy 36, Medium 30, Hard 26, Expert 22), so later
+   cycles play harder. Difficulty bands repeat every 100 levels:
+   1-25 Easy, 26-50 Medium, 51-75 Hard, 76-100 Expert, then again.
+   Levels 1-100 generate exactly the same puzzles as before. */
 /* ===== SudokuEngine (pure, no DOM) ===== */
 const SudokuEngine = (() => {
   function mulberry32(seed) {
@@ -3038,20 +3090,31 @@ const SudokuEngine = (() => {
     return grid;
   }
   function difficultyOf(level) {
-    const lv = Math.max(1, Math.min(100, Math.floor(level) || 1));
-    if (lv <= 25) return 'easy';
-    if (lv <= 50) return 'medium';
-    if (lv <= 75) return 'hard';
+    const lv = Math.max(1, Math.floor(level) || 1);
+    const band = (lv - 1) % 100;
+    if (band <= 24) return 'easy';
+    if (band <= 49) return 'medium';
+    if (band <= 74) return 'hard';
     return 'expert';
   }
   const TARGETS = { easy: 40, medium: 34, hard: 30, expert: 26 };
+  const TARGET_FLOORS = { easy: 36, medium: 30, hard: 26, expert: 22 };
+  /* Givens target for a level: the band target, one fewer per 100-level
+     cycle already played, down to the floor. Cycle 0 is levels 1-100,
+     so those puzzles are unchanged. */
+  function givensTarget(level) {
+    const lv = Math.max(1, Math.floor(level) || 1);
+    const d = difficultyOf(lv);
+    const cycle = Math.floor((lv - 1) / 100);
+    return Math.max(TARGET_FLOORS[d], TARGETS[d] - Math.min(cycle, 4));
+  }
   function generate(level) {
-    const lv = Math.max(1, Math.min(100, Math.floor(level) || 1));
+    const lv = Math.max(1, Math.floor(level) || 1);
     const rand = mulberry32((0x9E3779B9 ^ Math.imul(lv, 2654435761)) >>> 0);
     const solution = genFull(rand);
     const puzzle = solution.slice();
     const order = shuffled(Array.from({ length: 81 }, (_, i) => i), rand);
-    const target = TARGETS[difficultyOf(lv)];
+    const target = givensTarget(lv);
     let givens = 81;
     for (let k = 0; k < order.length && givens > target; k++) {
       const idx = order[k];
@@ -3062,7 +3125,7 @@ const SudokuEngine = (() => {
     }
     return { level: lv, difficulty: difficultyOf(lv), puzzle: puzzle, solution: solution, givens: givens };
   }
-  return { generate, countSolutions, solveOne, difficultyOf, TARGETS };
+  return { generate, countSolutions, solveOne, difficultyOf, givensTarget, TARGETS };
 })();
 /* ===== end SudokuEngine ===== */
 
@@ -3252,10 +3315,10 @@ const Account = (() => {
   function nextLevel() {
     if (!current) return 1;
     if (current.progress.current && current.progress.current.level) return current.progress.current.level;
-    for (let lv = 1; lv <= 100; lv++) {
+    for (let lv = 1; lv <= 100000; lv++) {
       if (!current.progress.completed[lv]) return lv;
     }
-    return 100;
+    return 100000;
   }
   function isUnlocked(lv) {
     if (lv <= 1) return true;
@@ -3281,7 +3344,7 @@ const Account = (() => {
       { key: 'levels-10', name: '10 Levels', req: 'Complete 10 levels', icon: Icons.star(21) },
       { key: 'levels-25', name: '25 Levels', req: 'Complete 25 levels', icon: Icons.star(21) },
       { key: 'levels-50', name: '50 Levels', req: 'Complete 50 levels', icon: Icons.star(21) },
-      { key: 'levels-100', name: '100 Levels', req: 'Complete all 100 levels', icon: Icons.trophy(21) },
+      { key: 'levels-100', name: '100 Levels', req: 'Complete 100 levels', icon: Icons.trophy(21) },
       { key: 'perfect', name: 'Perfect Game', req: 'Finish a level with 0 mistakes', icon: Icons.check(21) },
       { key: 'streak-7', name: '7-Day Streak', req: 'Play 7 days in a row', icon: Icons.flame(21) },
       { key: 'expert-cleared', name: 'Expert Cleared', req: 'Complete an Expert level', icon: Icons.bolt(21) },
@@ -3297,7 +3360,7 @@ const Account = (() => {
       '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Rank')) + '</p><p class="ps-value" style="color:' + rank.color + '">' + Core.esc(t(rank.key.charAt(0).toUpperCase() + rank.key.slice(1))) + '</p></div>' +
       '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Player level')) + '</p><p class="ps-value num">' + plvl.level + '</p></div>' +
       '<div class="player-stat"><p class="ps-label">' + Core.esc(t('XP')) + '</p><p class="ps-value num">' + (p.xp || 0) + '</p></div>' +
-      '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Levels completed')) + '</p><p class="ps-value num">' + done + ' / 100</p></div>' +
+      '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Levels completed')) + '</p><p class="ps-value num">' + done + '</p></div>' +
       '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Best streak')) + '</p><p class="ps-value num">' + (p.bestStreak || 0) + ' ' + Core.esc(t('days')) + '</p></div>' +
       '<div class="player-stat"><p class="ps-label">' + Core.esc(t('Time played')) + '</p><p class="ps-value num">' + Core.esc(Core.fmtDuration(p.totalTimeMs || 0)) + '</p></div>' +
       '</div>' +
@@ -3310,7 +3373,7 @@ const Account = (() => {
       (bestList.length ? '<p class="note" style="margin-top: 12px;">' + bestList.map(b => Core.esc(t('Level')) + ' ' + b.lv + ': ' + Core.esc(Core.fmtTime(b.ms))).join(' · ') + '</p>' : '') +
       '<div class="toolbar-row" style="margin-top: 16px;">' +
       (guest ? '' : '<button class="btn ghost" type="button" id="accSignOutBtn">' + Core.esc(t('Sign out')) + '</button>') +
-      '<a class="btn" href="#levels">' + Core.esc(t('All 100 levels')) + '</a></div>' +
+      '<a class="btn" href="#levels">' + Core.esc(t('All levels')) + '</a></div>' +
       '<p class="note" style="margin-top: 14px;">' + Core.esc(t('This account lives only on this device. Sign up again on another phone to use it there.')) + '</p>' +
       '</div>' +
       '<div class="section"><div class="section-head"><h2>' + Core.esc(t('Choose your avatar')) + '</h2></div>' +
@@ -3418,7 +3481,7 @@ const Home = (() => {
     return '<div class="card rank-card">' +
       '<div class="rank-top">' + Account.rankBadgeHtml(r, 44) +
       '<div><p class="rank-name">' + Core.esc(t(r.key.charAt(0).toUpperCase() + r.key.slice(1))) + '</p>' +
-      '<p class="rank-sub">' + Core.esc(t('Rank')) + ' · <span class="num">' + done + ' / 100</span></p></div></div>' +
+      '<p class="rank-sub">' + Core.esc(t('Rank')) + ' · <span class="num">' + done + '</span></p></div></div>' +
       '<div class="rank-bar"><i style="width:' + rp.pct + '%;"></i></div>' +
       '<p class="rank-sub">' + (rp.label ? Core.esc(rp.label) + Core.esc(t(r.key === 'master' ? 'perfect games to Grandmaster' : 'levels to next rank')) : Core.esc(t('Top rank reached'))) + '</p></div>';
   }
@@ -3440,7 +3503,7 @@ const Home = (() => {
     const next = Account.nextLevel();
     const diff = SudokuEngine.difficultyOf(next);
     $('#heroLevel').textContent = t('Level') + ' ' + next + ' · ' + t(diff.charAt(0).toUpperCase() + diff.slice(1));
-    $('#heroCompleted').textContent = done + ' / 100';
+    $('#heroCompleted').textContent = String(done);
     const streak = p.streak.count || 0;
     $('#heroStreak').textContent = streak + ' ' + t('days');
     const flame = $('#heroStreakFlame');
@@ -3450,8 +3513,8 @@ const Home = (() => {
     }
     const hl = $('#heroLives');
     if (hl) hl.textContent = (p.lives == null ? 3 : p.lives) + ' / 3';
-    $('#kpiCompleted').textContent = done + ' / 100';
-    $('#kpiCompletedSub').textContent = done === 0 ? t('No levels completed yet.') : (100 - done) + ' ' + t('left');
+    $('#kpiCompleted').textContent = String(done);
+    $('#kpiCompletedSub').textContent = done === 0 ? t('No levels completed yet.') : t('Next level') + ' ' + next;
     $('#kpiStreak').textContent = streak + ' ' + t('days');
     $('#kpiStreakSub').textContent = done === 0 ? t('Play your first level to start your streak.') : t('Keep it going, one level a day.');
     const totalMs = (p.totalTimeMs || 0) + (p.current ? (p.current.elapsedMs || 0) : 0);
@@ -3460,18 +3523,16 @@ const Home = (() => {
     const inProg = p.current && p.current.level;
     $('#continueLabel').textContent = inProg ? (t('Continue level') + ' ' + p.current.level) : (t('Play level') + ' ' + next);
     const diffs = ['easy', 'medium', 'hard', 'expert'];
-    const ranges = { easy: 'Levels 1-25', medium: 'Levels 26-50', hard: 'Levels 51-75', expert: 'Levels 76-100' };
+    const ranges = { easy: 'Levels 1-25 of every 100', medium: 'Levels 26-50 of every 100', hard: 'Levels 51-75 of every 100', expert: 'Levels 76-100 of every 100' };
     const grid = $('#homeDiffGrid');
     if (grid) {
       grid.innerHTML = diffs.map(d => {
-        const lo = d === 'easy' ? 1 : d === 'medium' ? 26 : d === 'hard' ? 51 : 76;
-        const hi = lo + 24;
         let c = 0;
-        for (let lv = lo; lv <= hi; lv++) if (p.completed[lv]) c++;
-        const filled = Math.round(c / 25 * 4);
+        Object.keys(p.completed || {}).forEach(k => { if (SudokuEngine.difficultyOf(Number(k)) === d) c++; });
+        const filled = Math.min(4, Math.round(c / 25 * 4));
         return '<button type="button" class="diff-pick' + (Core.settings.difficulty === d ? ' on' : '') + '" data-diff="' + d + '">' +
           '<span class="diff-name">' + Core.esc(t(d.charAt(0).toUpperCase() + d.slice(1))) + '</span>' +
-          '<span class="diff-range">' + Core.esc(t(ranges[d])) + ' · ' + c + ' / 25</span>' +
+          '<span class="diff-range">' + Core.esc(t(ranges[d])) + ' · ' + c + ' ' + Core.esc(t('Levels completed')) + '</span>' +
           '<span class="diff-dots">' + [0, 1, 2, 3].map(i => '<i class="' + (i < filled ? 'f' : '') + '"></i>').join('') + '</span></button>';
       }).join('');
       grid.querySelectorAll('[data-diff]').forEach(b => b.addEventListener('click', async () => {
@@ -3542,23 +3603,48 @@ const Home = (() => {
 /* ---------------- Levels ---------------- */
 const Levels = (() => {
   const { $, $$, t } = Core;
+  const PAGE_SIZE = 25;
   let filter = 'all';
-  function setFilter(f) { filter = f; }
+  let page = 0;
+  function setFilter(f) { filter = f; page = 0; }
+  /* Page window: 25 levels. All shows absolute blocks (1-25, 26-50, ...).
+     A difficulty filter shows that difficulty's band in each 100-level
+     cycle (Easy 1-25, 101-125, ...). */
+  function pageStart() {
+    if (filter === 'all') return page * PAGE_SIZE + 1;
+    const base = { easy: 1, medium: 26, hard: 51, expert: 76 }[filter] || 1;
+    return page * 100 + base;
+  }
+  function pageEnd() { return pageStart() + PAGE_SIZE - 1; }
+  function gotoPage(p) { page = Math.max(0, Math.floor(p) || 0); render(); }
+  function gotoLevel(lv) {
+    lv = Math.max(1, Math.floor(lv) || 1);
+    if (filter !== 'all' && SudokuEngine.difficultyOf(lv) !== filter) filter = 'all';
+    if (filter === 'all') page = Math.floor((lv - 1) / PAGE_SIZE);
+    else page = Math.floor((lv - 1) / 100);
+    render();
+  }
+  function gotoNextLevel() { gotoLevel(Account.nextLevel()); }
   function render() {
     const acc = Account.get();
     if (!acc) return;
     const p = acc.progress;
     const done = Account.completedCount();
     const sum = $('#levelSummary');
-    if (sum) sum.textContent = done + ' / 100';
+    if (sum) sum.textContent = t('Completed') + ': ' + done;
     const lv = $('#levelLives');
     if (lv) { const p = acc.progress; lv.textContent = t('Lives') + ': ' + (p.lives == null ? 3 : p.lives) + ' / 3'; }
     $$('#levelDiffSeg button').forEach(b => b.classList.toggle('on', b.getAttribute('data-f') === filter));
+    const start = pageStart(), end = pageEnd();
+    const label = $('#levelPageLabel');
+    if (label) label.textContent = (filter === 'all' ? '' : t(filter.charAt(0).toUpperCase() + filter.slice(1)) + ' · ') + t('Levels') + ' ' + start + '-' + end;
+    const prevBtn = $('#levelPrevBtn');
+    if (prevBtn) prevBtn.disabled = page <= 0;
     const grid = $('#levelGrid');
     if (!grid) return;
     const next = Account.nextLevel();
     let html = '';
-    for (let lv = 1; lv <= 100; lv++) {
+    for (let lv = start; lv <= end; lv++) {
       const diff = SudokuEngine.difficultyOf(lv);
       if (filter !== 'all' && filter !== diff) continue;
       const isDone = !!p.completed[lv];
@@ -3582,10 +3668,28 @@ const Levels = (() => {
       const b = e.target.closest('button[data-f]');
       if (!b) return;
       filter = b.getAttribute('data-f');
+      page = 0;
       render();
     });
+    const prevBtn = $('#levelPrevBtn');
+    if (prevBtn) prevBtn.addEventListener('click', () => { if (page > 0) gotoPage(page - 1); });
+    const nextBtn = $('#levelNextBtn');
+    if (nextBtn) nextBtn.addEventListener('click', () => gotoPage(page + 1));
+    const gotoNextBtn = $('#levelGotoNextBtn');
+    if (gotoNextBtn) gotoNextBtn.addEventListener('click', gotoNextLevel);
+    const jumpBtn = $('#levelJumpBtn');
+    const jumpInput = $('#levelJumpInput');
+    if (jumpBtn && jumpInput) {
+      const doJump = () => {
+        const v = Number(jumpInput.value);
+        if (!v || v < 1) { Core.toast(t('Enter a level number.')); return; }
+        gotoLevel(v);
+      };
+      jumpBtn.addEventListener('click', doJump);
+      jumpInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJump(); } });
+    }
   }
-  return { render, init, setFilter };
+  return { render, init, setFilter, gotoLevel, gotoPage, gotoNextLevel };
 })();
 
 /* ---------------- Board: gameplay ----------------
@@ -4153,18 +4257,21 @@ const Board = (() => {
         lu.classList.add('hidden');
       }
     }
-    const tp = $('#winToolsPrompt');
-    if (tp) {
-      if (!p.toolsShown) p.toolsShown = [];
-      if (doneAfter % 5 === 0 && p.toolsShown.indexOf(doneAfter) < 0) {
-        p.toolsShown.push(doneAfter);
+    /* Try-app prompt every 5 completed levels, rotating Tools, Finance,
+       Focus. Shown once per milestone; older Tools-only records in
+       p.toolsShown carry over so a milestone is never shown twice. */
+    const TRY_APPS = ['winToolsPrompt', 'winFinancePrompt', 'winFocusPrompt'];
+    TRY_APPS.forEach(id => { const el = $('#' + id); if (el) el.classList.add('hidden'); });
+    if (doneAfter % 5 === 0) {
+      if (!p.promosShown) p.promosShown = (p.toolsShown || []).slice();
+      if (p.promosShown.indexOf(doneAfter) < 0) {
+        p.promosShown.push(doneAfter);
         Account.save();
-        tp.classList.remove('hidden');
-      } else {
-        tp.classList.add('hidden');
+        const el = $('#' + TRY_APPS[((doneAfter / 5) - 1) % TRY_APPS.length]);
+        if (el) el.classList.remove('hidden');
       }
     }
-    $('#winNextBtn').style.display = G.level < 100 ? '' : 'none';
+    $('#winNextBtn').style.display = '';
     showOverlay('winOverlay');
     Core.confetti($('#winConfetti'));
     if (earnedBadges.length) Core.toast(t('Badge unlocked:') + ' ' + t(badgeNameKey(earnedBadges[0])));
@@ -4291,7 +4398,7 @@ const Board = (() => {
     });
     $('#pauseLevelsBtn').addEventListener('click', () => { location.hash = '#levels'; });
     $('#winNextBtn').addEventListener('click', () => {
-      const next = G.level < 100 ? G.level + 1 : 100;
+      const next = G.level + 1;
       open(next);
     });
     $('#winReplayBtn').addEventListener('click', () => {
@@ -4305,6 +4412,16 @@ const Board = (() => {
     const skipBtn = $('#winToolsSkip');
     if (skipBtn) skipBtn.addEventListener('click', () => {
       const tp = $('#winToolsPrompt');
+      if (tp) tp.classList.add('hidden');
+    });
+    const skipFinanceBtn = $('#winFinanceSkip');
+    if (skipFinanceBtn) skipFinanceBtn.addEventListener('click', () => {
+      const tp = $('#winFinancePrompt');
+      if (tp) tp.classList.add('hidden');
+    });
+    const skipFocusBtn = $('#winFocusSkip');
+    if (skipFocusBtn) skipFocusBtn.addEventListener('click', () => {
+      const tp = $('#winFocusPrompt');
       if (tp) tp.classList.add('hidden');
     });
     const brHome = $('#breakHomeBtn');
