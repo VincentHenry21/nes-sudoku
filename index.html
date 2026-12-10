@@ -6,13 +6,13 @@
 <title>NES:Sudoku</title>
 <script>
 /* Apply the saved theme and language before first paint so there is no flash. */
-try { var __nsst = JSON.parse(localStorage.getItem('nes_sudoku_settings') || '{}'); if (__nsst.theme === 'dark') document.documentElement.classList.add('dark'); if (__nsst.lang === 'my') document.documentElement.lang = 'my'; } catch (e) {}
+try { var __nsst = JSON.parse(localStorage.getItem('nes_sudoku_settings') || '{}'); if (__nsst.theme === 'dark') document.documentElement.classList.add('dark'); if (__nsst.lang === 'my') document.documentElement.lang = 'my'; if (['classic','hand','bold','round','mono','serif'].indexOf(__nsst.numberFont) >= 0) document.documentElement.setAttribute('data-numfont', __nsst.numberFont); } catch (e) {}
 </script>
 <meta name="description" content="NES:Sudoku: endless levels of Sudoku with one solution each. Easy to Expert, board themes, notes, hints, and your progress saved on this device.">
 <link rel="icon" type="image/png" href="logo-lavender-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&family=Caveat:wght@600;700&family=Archivo+Black&family=Baloo+2:wght@600;700&family=IBM+Plex+Mono:wght@600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
 :root {
   /* Lavender system. #B8A5DD is the brand lavender (logo, soft fills).
@@ -49,6 +49,7 @@ try { var __nsst = JSON.parse(localStorage.getItem('nes_sudoku_settings') || '{}
   --header-h: 64px;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
   --font-head: "Space Grotesk", "Inter", system-ui, "Noto Sans Myanmar", sans-serif;
+  --font-num: "Space Grotesk", "Inter", system-ui, "Noto Sans Myanmar", sans-serif;
   --font-jp: "Noto Serif JP", "Space Grotesk", "Noto Sans Myanmar", serif;
 }
 html.dark {
@@ -438,7 +439,7 @@ html.dark .level-btn.done .lv-num { color: var(--lav); }
   aspect-ratio: 1; display: grid; place-items: center;
   border-right: 1px solid var(--b-line, #cbd5e1);
   border-bottom: 1px solid var(--b-line, #cbd5e1);
-  font-family: var(--font-head); font-size: 22px; font-weight: 600;
+  font-family: var(--font-num); font-size: 22px; font-weight: 600;
   color: var(--b-user, #6e5fa8); background: var(--b-bg, #fff);
   position: relative; cursor: pointer; padding: 0;
 }
@@ -498,7 +499,7 @@ html.dark .ctl-btn.on { color: var(--lav); }
   min-width: 0; padding: 8px 0; border-radius: var(--radius-md);
   border: 1px solid var(--line); background: var(--surface);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-family: var(--font-head); font-weight: 700; font-size: 21px; line-height: 1.15;
+  font-family: var(--font-num); font-weight: 700; font-size: 21px; line-height: 1.15;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 .num-btn:active { transform: scale(0.93); }
@@ -839,6 +840,29 @@ html.dark .theme-pick .theme-free { color: #86efac; background: rgba(34, 197, 94
 .theme-pick .theme-cost svg { width: 12px; height: 12px; }
 .theme-pick .theme-lock { position: absolute; top: 6px; right: 6px; color: var(--muted); }
 .theme-pick { position: relative; }
+
+/* Number font picker: live preview of the digits 1 to 9 in each style. */
+.numfont-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.numfont-pick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface); font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; min-width: 0; }
+.numfont-pick.on { border-color: var(--lav); background: var(--lav-soft); color: var(--lav-deep); }
+html.dark .numfont-pick.on { color: var(--lav); }
+.numfont-preview { font-size: 14px; font-weight: 700; line-height: 1.4; letter-spacing: 0; white-space: nowrap; }
+.numfont-pick.nf-classic .numfont-preview { font-family: "Space Grotesk", "Inter", system-ui, sans-serif; }
+.numfont-pick.nf-hand .numfont-preview { font-family: "Caveat", "Segoe Script", cursive; font-size: 19px; }
+.numfont-pick.nf-bold .numfont-preview { font-family: "Archivo Black", "Arial Black", sans-serif; font-weight: 400; }
+.numfont-pick.nf-round .numfont-preview { font-family: "Baloo 2", "Quicksand", system-ui, sans-serif; }
+.numfont-pick.nf-mono .numfont-preview { font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; font-weight: 600; }
+.numfont-pick.nf-serif .numfont-preview { font-family: "Playfair Display", Georgia, "Times New Roman", serif; }
+html[data-numfont="classic"] { --font-num: "Space Grotesk", "Inter", system-ui, "Noto Sans Myanmar", sans-serif; }
+html[data-numfont="hand"] { --font-num: "Caveat", "Segoe Script", cursive; }
+html[data-numfont="bold"] { --font-num: "Archivo Black", "Arial Black", sans-serif; }
+html[data-numfont="round"] { --font-num: "Baloo 2", "Quicksand", system-ui, "Noto Sans Myanmar", sans-serif; }
+html[data-numfont="mono"] { --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+html[data-numfont="serif"] { --font-num: "Playfair Display", Georgia, "Times New Roman", "Noto Sans Myanmar", serif; }
+html[data-numfont="hand"] .cell .notes { font-size: 11px; }
+@media (min-width: 768px) {
+  .numfont-grid { grid-template-columns: repeat(6, 1fr); }
+}
 
 /* Win screen: congratulations, rank-up, level-up, Tools prompt. */
 .win-congrats { text-align: center; margin-bottom: 4px; }
@@ -1405,6 +1429,11 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
       <div class="theme-grid" id="settingsThemeGrid"></div>
     </div>
     <div class="section">
+      <div class="section-head"><h2 data-i18n="Number font">Number font</h2></div>
+      <div class="numfont-grid" id="settingsNumFontGrid"></div>
+      <p class="note" style="margin-top: 8px;" data-i18n="Applies to the board, notes, and number buttons.">Applies to the board, notes, and number buttons.</p>
+    </div>
+    <div class="section">
       <div class="section-head"><h2 data-i18n="Toolbar position">Toolbar position</h2></div>
       <div class="tb-seg" id="toolbarSeg" role="group" aria-label="Toolbar position">
         <button type="button" data-tb="below" class="on" data-i18n="Below board">Below board</button>
@@ -1771,10 +1800,10 @@ setTimeout(function () { var el = document.getElementById('bootLoader'); if (el)
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
   '1.0.0': [
     'NES:Sudoku is here: 100 levels from Easy to Expert, each with exactly one solution.',
@@ -1829,6 +1858,9 @@ const WHATS_NEW = {
   ],
   '1.3.0': [
     'New detailed avatars, your own profile photo, and redesigned achievements and medals.'
+  ],
+  '1.4.0': [
+    'Choose your number font: hand-drawn numbers and five other styles for the board, notes, and number buttons.'
   ]
 };
 /* Patch Notes dates, one per version. Add a date here when a new version ships. */
@@ -1840,7 +1872,8 @@ const VERSION_DATES = {
   '1.2.0': 'Dec 10, 2026',
   '1.2.1': '10 Dec 2026',
   '1.2.2': '10 Dec 2026',
-  '1.3.0': '10 Dec 2026'
+  '1.3.0': '10 Dec 2026',
+  '1.4.0': '10 Dec 2026'
 };
 
 /* ---------------- Small helpers ---------------- */
@@ -2025,7 +2058,7 @@ const SETTINGS_KEY = 'nes_sudoku_settings';
 const DEFAULT_SETTINGS = {
   theme: 'light', lang: 'en', lastSeenVersion: '',
   termsAccepted: false, termsVersion: '', termsDate: '',
-  boardTheme: 'classic', difficulty: 'easy'
+  boardTheme: 'classic', difficulty: 'easy', numberFont: 'classic'
 };
 let settings = Object.assign({}, DEFAULT_SETTINGS);
 try {
@@ -2047,6 +2080,9 @@ const I18N_EN = {
   'All levels': 'All levels',
   'Choose difficulty': 'Choose difficulty',
   'Board theme': 'Board theme',
+  'Number font': 'Number font',
+  'Applies to the board, notes, and number buttons.': 'Applies to the board, notes, and number buttons.',
+  'Classic': 'Classic', 'Hand-drawn': 'Hand-drawn', 'Bold': 'Bold', 'Rounded': 'Rounded', 'Mono': 'Mono', 'Serif': 'Serif',
   'More in Settings': 'More in Settings',
   'My account': 'My account',
   'Finish a level to unlock the next one. Every puzzle has exactly one solution.': 'Finish a level to unlock the next one. Every puzzle has exactly one solution.',
@@ -2338,6 +2374,9 @@ const I18N_MY = {
   'All levels': 'အဆင့်အားလုံး',
   'Choose difficulty': 'ခက်ခဲမှု ရွေးပါ',
   'Board theme': 'ဘုတ် ပုံစံ',
+  'Number font': 'နံပါတ် ဖောင့်',
+  'Applies to the board, notes, and number buttons.': 'ဘုတ်၊ မှတ်စုများနှင့် နံပါတ်ခလုတ်များတွင် သုံးပါတယ်။',
+  'Classic': 'Classic', 'Hand-drawn': 'လက်ရေးပုံစံ', 'Bold': 'စာလုံးထူ', 'Rounded': 'လုံးဝန်း', 'Mono': 'မိုနို', 'Serif': 'ဆဲရစ်',
   'More in Settings': 'ဆက်တင်မှာ ပိုကြည့်ပါ',
   'My account': 'ကျွန်တော့် အကောင့်',
   'Finish a level to unlock the next one. Every puzzle has exactly one solution.': 'အဆင့်တစ်ခု ပြီးရင် နောက်တစ်ခုပွင့်ပါတယ်။ ပုစ္ဆာတိုင်းမှာ အဖြေ တစ်ခုတည်းပဲ ရှိပါတယ်။',
@@ -2646,6 +2685,15 @@ function applyTheme() {
   if (sun) sun.classList.toggle('hidden', settings.theme !== 'dark');
   saveSettingsNow();
 }
+/* Number font: applies the chosen digit font to board cells, notes, and the
+   number buttons through the --font-num variable on <html>. */
+function applyNumFont(key) {
+  const valid = ['classic', 'hand', 'bold', 'round', 'mono', 'serif'];
+  if (key && valid.indexOf(key) >= 0) settings.numberFont = key;
+  if (valid.indexOf(settings.numberFont) < 0) settings.numberFont = 'classic';
+  document.documentElement.setAttribute('data-numfont', settings.numberFont);
+  saveSettingsNow();
+}
 
 /* ---------------- Toast ---------------- */
 function toast(msg) {
@@ -2872,7 +2920,7 @@ function initMaintGame() {
 
 return {
   $, $$, esc, uid, fmtTime, fmtDuration, fmtDateShort, todayISO,
-  settings, saveSettingsNow, t, applyLang, applyTheme, toast, route, currentRoute: () => currentRoute,
+  settings, saveSettingsNow, t, applyLang, applyTheme, applyNumFont, toast, route, currentRoute: () => currentRoute,
   setBootProgress, hideBootLoader, finishBoot,
   showTermsGate, hideTermsGate, updateTermsGate, setTermsReading,
   openWhatsNew, closeWhatsNew, maybeShowWhatsNew, renderVersion,
@@ -3477,6 +3525,32 @@ function renderThemePicker(el, current) {
     Home.render();
     Settings.render();
     Board.applyTheme();
+  }));
+}
+
+/* ---------------- Number font: digit styles for board cells, notes, and the numpad ----------------
+   The choice lives in Core.settings.numberFont (localStorage, default Classic) and
+   applies through the --font-num variable on <html>, so the board updates live
+   without a re-render. The preview shows the digits 1 to 9 in each style. */
+const NUM_FONTS = [
+  { key: 'classic', label: 'Classic' },
+  { key: 'hand', label: 'Hand-drawn' },
+  { key: 'bold', label: 'Bold' },
+  { key: 'round', label: 'Rounded' },
+  { key: 'mono', label: 'Mono' },
+  { key: 'serif', label: 'Serif' }
+];
+function renderNumFontPicker(el, current) {
+  if (!el) return;
+  el.innerHTML = NUM_FONTS.map(f => {
+    return '<button type="button" class="numfont-pick nf-' + f.key + (f.key === current ? ' on' : '') + '" data-numfont="' + f.key + '">' +
+      '<span class="numfont-preview" aria-hidden="true">123456789</span>' +
+      '<span>' + Core.esc(Core.t(f.label)) + '</span>' +
+      '</button>';
+  }).join('');
+  el.querySelectorAll('[data-numfont]').forEach(b => b.addEventListener('click', () => {
+    Core.applyNumFont(b.getAttribute('data-numfont'));
+    Settings.render();
   }));
 }
 
@@ -4898,6 +4972,7 @@ const Settings = (() => {
   const { $, t } = Core;
   function render() {
     renderThemePicker($('#settingsThemeGrid'), Core.settings.boardTheme);
+    renderNumFontPicker($('#settingsNumFontGrid'), Core.settings.numberFont || 'classic');
     const sub = $('#settingsAccountSub');
     const acc = Account.get();
     if (sub) sub.textContent = acc && !Account.isGuest() ? (t('Signed in as') + ' ' + acc.contact) : t('Guest');
@@ -5355,11 +5430,12 @@ const App = (() => {
     Core.startDailyRollover();
     Core.setBootProgress(55);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Core.setBootProgress(75)).catch(() => {});
-    ['levelGrid', 'boardEl', 'numpad', 'accountBody', 'coffeeList', 'wnBody', 'homeDiffGrid', 'homeThemeGrid', 'settingsThemeGrid'].forEach(id => {
+    ['levelGrid', 'boardEl', 'numpad', 'accountBody', 'coffeeList', 'wnBody', 'homeDiffGrid', 'homeThemeGrid', 'settingsThemeGrid', 'settingsNumFontGrid'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.setAttribute('data-no-i18n', '');
     });
     Core.applyTheme();
+    Core.applyNumFont();
     Core.applyLang(settings.lang);
     $('#themeBtn').addEventListener('click', () => {
       settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
